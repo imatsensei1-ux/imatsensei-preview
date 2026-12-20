@@ -90,7 +90,7 @@ body.no-bear .slot{display:none}
 @media (max-width:980px){.bgrid,.side{grid-template-columns:1fr 1fr}.feat{grid-template-columns:1fr}}
 @media (max-width:640px){.bgrid,.side{grid-template-columns:1fr}}
 </style><style>
-.dg-wrap{max-width:1100px;margin:0 auto}.dg-wrap [hidden]{display:none!important}
+.dg-wrap{max-width:1100px;margin:0 auto}.dg-wrap [hidden]{display:none!important}#dg-l:focus{outline:none}
 .linkbtn{background:none;border:0;padding:0;color:var(--link);font:inherit;text-decoration:underline;cursor:pointer}.dg-nav .btn:disabled{opacity:.4;cursor:default}
 .dg-intro{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:26px;align-items:start}
 .dg-card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;box-shadow:var(--shadow)}
@@ -140,7 +140,10 @@ body.no-bear .slot{display:none}
 .dg-rep{max-width:1000px;margin:0 auto}
 .dg-hero{display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;background:var(--navy);color:#fff;border-radius:26px;padding:28px 30px;box-shadow:var(--shadow)}
 .dg-hero img{width:110px;height:auto}.dg-hero h2{color:#fff;margin:0 0 6px;font-size:1.5rem}.dg-hero p{margin:0;color:#c8d6f7}
-.dg-big{text-align:right}.dg-big b{display:block;font:800 3.4rem/1 var(--hd);letter-spacing:-.03em}.dg-big small{color:#b9c9ef}
+.dg-big{text-align:center}.dg-big small{display:block;margin-top:6px;line-height:1.4}.hring{color:#fff;display:flex;justify-content:center}
+.ring .arc{transition:stroke-dasharray 1s ease}
+.pie{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.pie .ring{color:var(--ink)}.lg{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.98rem}.lg i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:8px;vertical-align:-1px}.lg span{color:var(--mute);margin-left:6px;font-variant-numeric:tabular-nums}
+.srings{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;text-align:center}.srings .ring{color:var(--ink)}.srings span{display:block;font-size:.82rem;color:var(--mute);margin-top:4px}.dg-big small{color:#b9c9ef}
 .dg-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
 .dg-grid div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}.dg-grid b{display:block;font:800 1.6rem var(--hd)}.dg-grid span{color:var(--mute);font-size:.88rem}
 .dg-sb{display:grid;grid-template-columns:170px 1fr 64px 74px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:.95rem}
@@ -156,7 +159,7 @@ body.no-bear .slot{display:none}
 .dg-gate{max-width:640px;margin:0 auto}
 .dg-blur{filter:blur(6px);pointer-events:none;user-select:none;opacity:.7;margin-bottom:-60px}
 @media (max-width:900px){.dg-intro,.dg-exam,.dg-cards{grid-template-columns:1fr}.dg-pal{position:static}.dg-grid{grid-template-columns:1fr 1fr}.dg-hero{grid-template-columns:1fr;text-align:center}.dg-hero img{margin:0 auto}.dg-big{text-align:center}}
-@media (max-width:560px){.dg-bar{flex-wrap:nowrap;padding:10px 12px;gap:8px}.dg-bar .sx{font-size:.85rem}.dg-bar .btn{padding:0 12px}.dg-clock{font-size:1.05rem}.dg-sb{grid-template-columns:1fr 54px;}.dg-sb i{grid-column:1/-1;order:3}.dg-sb .t{display:none}.dg-q{padding:20px}.dg-mode{grid-template-columns:1fr}.dg-pal .nums{grid-template-columns:repeat(8,1fr)}}
+@media (max-width:560px){.srings{grid-template-columns:repeat(3,minmax(0,1fr))}.dg-bar{flex-wrap:nowrap;padding:10px 12px;gap:8px}.dg-bar .sx{font-size:.85rem}.dg-bar .btn{padding:0 12px}.dg-clock{font-size:1.05rem}.dg-sb{grid-template-columns:1fr 54px;}.dg-sb i{grid-column:1/-1;order:3}.dg-sb .t{display:none}.dg-q{padding:20px}.dg-mode{grid-template-columns:1fr}.dg-pal .nums{grid-template-columns:repeat(8,1fr)}}
 </style>
 </head>
 <body>
@@ -233,12 +236,17 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').repl
 function strip(o){return o.replace(/^[A-E]\)\s*/,'')}
 function save(){try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}}
 function load(){try{return JSON.parse(localStorage.getItem(SK)||'null')}catch(e){return null}}
+function code(){return DX.map(function(d,k){return S.ans[k]==null?'-':'abcde'[S.ans[k]]}).join('')+'.'+DX.map(function(d,k){var t=Math.min(1295,Math.round(S.spent[k]||0));return ('0'+t.toString(36)).slice(-2)}).join('')+'.'+S.mode}
+function link(){return location.origin+location.pathname+'#r='+code()}
+function fromHash(){var m=location.hash.match(/^#r=([a-e-]+)\.([0-9a-z]*)\.([tu])$/);if(!m||m[1].length!==DX.length)return null;
+  return {i:0,ans:m[1].split('').map(function(c){return c==='-'?null:'abcde'.indexOf(c)}),flag:[],spent:DX.map(function(d,k){return parseInt(m[2].substr(k*2,2)||'0',36)||0}),mode:m[3],t0:0,last:0,done:true}}
 function elapsed(){return Math.round((Date.now()-S.t0)/1000)}
 function fmt(s){s=Math.max(0,s);var m=Math.floor(s/60),x=s%60;return m+':'+(x<10?'0':'')+x}
 function bank(){var now=Date.now();S.spent[S.i]=(S.spent[S.i]||0)+(now-S.last)/1000;S.last=now}
 function top(){var el=document.getElementById('dg');var y=el.getBoundingClientRect().top+scrollY-90;scrollTo({top:y,behavior:'smooth'})}
 
-var prev=load();
+var fromLink=fromHash();if(fromLink){S=fromLink;save();intro.hidden=true;setTimeout(report,0)}
+var prev=fromLink?null:load();
 if(prev&&prev.done){document.getElementById('dg-resume').hidden=false;document.getElementById('dg-resume').innerHTML='You have finished this diagnostic before. <button class="linkbtn" id="dg-see">See your last report</button>';
   document.getElementById('dg-see').onclick=function(){S=prev;intro.hidden=true;report()}}
 else if(prev&&prev.t0&&!prev.done&&(Date.now()-prev.t0)<6*3600e3){document.getElementById('dg-resume').hidden=false;document.getElementById('dg-resume').innerHTML='You have a test in progress. <button class="linkbtn" id="dg-cont">Continue where you left off</button>';
@@ -282,7 +290,8 @@ app.addEventListener('click',function(e){var t=e.target.closest('[data-a],[data-
   else if(a==='back'){S.last=Date.now();draw();top()}
   else if(a==='goflag'){var k=S.flag.findIndex(function(x){return x});if(k<0)k=DX.findIndex(function(q,j){return S.ans[j]==null});S.last=Date.now();go(k<0?0:k);top()}
   else if(a==='submit')submit();
-  else if(a==='retake'){try{localStorage.removeItem(SK)}catch(x){}location.reload()}
+  else if(a==='copy'){var u=link();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){t.textContent='Link copied'},function(){prompt('Copy this link:',u)})}
+  else if(a==='retake'){try{localStorage.removeItem(SK)}catch(x){}location.href=location.pathname}
 });
 document.addEventListener('keydown',function(e){
   if(app.hidden||!app.querySelector('.dg-q')||e.target.matches('input[type=text],input[type=email],input[type=tel],textarea,select'))return;
@@ -318,9 +327,16 @@ function submit(){clearInterval(tick);S.done=true;save();
     '<div class="dg-card"><h2 tabindex="-1" id="dg-l">Your report is ready</h2><p>You answered '+(R.c+R.w)+' of '+DX.length+' questions. Tell us where to send your study tips and your full report opens straight away.</p><div id="dglead"></div></div></div>';
   top();
   var bs={};SEC.forEach(function(s){var x=R.by[s[0]];if(x.n)bs[s[1]]=Math.round(x.r/x.n*100)});
-  ISLead.mount(document.getElementById('dglead'),{source:'diagnostic',cta:'Show my full report',details:function(){return{test:'diagnostic-2027-v1',score:+R.raw.toFixed(1),correct:R.c,wrong:R.w,blank:R.b,estimate:Math.round(R.est),by_section:bs,minutes:R.mins,mode:S.mode}},
+  ISLead.mount(document.getElementById('dglead'),{source:'diagnostic',cta:'Show my full report',details:function(){return{test:'diagnostic-2027-v1',score:+R.raw.toFixed(1),correct:R.c,wrong:R.w,blank:R.b,estimate:Math.round(R.est),by_section:bs,minutes:R.mins,mode:S.mode,weakest:R.topics.slice(0,6),link:link()}},
     onDone:function(){try{sessionStorage.setItem('isDxLead','1')}catch(e){}report()}});
 }
+function ring(p,col,sz,big,small){var r=sz/2-sz*0.09,C=2*Math.PI*r,sw=sz*0.11,l=Math.max(0,Math.min(1,p))*C;
+  return '<svg class="ring" viewBox="0 0 '+sz+' '+sz+'" width="'+sz+'" height="'+sz+'" role="img" aria-label="'+esc(big+' '+small)+'"><circle cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-width="'+sw+'"/>'+
+  '<circle class="arc" cx="'+sz/2+'" cy="'+sz/2+'" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+l+' '+C+'" transform="rotate(-90 '+sz/2+' '+sz/2+')"/>'+
+  '<text x="50%" y="'+(small?'47%':'54%')+'" text-anchor="middle" dominant-baseline="middle" font-size="'+sz*0.24+'" font-weight="800" fill="currentColor">'+big+'</text>'+(small?'<text x="50%" y="66%" text-anchor="middle" font-size="'+sz*0.1+'" fill="currentColor" fill-opacity=".7">'+small+'</text>':'')+'</svg>'}
+function donut(c,w,b){var n=c+w+b,sz=170,r=62,C=2*Math.PI*r,o=0,h='<svg class="ring" viewBox="0 0 170 170" width="170" height="170" role="img" aria-label="'+c+' right, '+w+' wrong, '+b+' blank"><g transform="rotate(-90 85 85)" fill="none" stroke-width="20">';
+  [[c,'#14a46c'],[w,'#e5484d'],[b,'#9aa7c0']].forEach(function(s){var l=s[0]/n*C;if(l>0){h+='<circle cx="85" cy="85" r="'+r+'" stroke="'+s[1]+'" stroke-dasharray="'+Math.max(0,l-2)+' '+(C-l+2)+'" stroke-dashoffset="'+(-o)+'"/>';o+=l}});
+  return h+'</g><text x="85" y="80" text-anchor="middle" font-size="34" font-weight="800" fill="currentColor">'+Math.round(c/n*100)+'%</text><text x="85" y="104" text-anchor="middle" font-size="13" fill="currentColor" fill-opacity=".7">answered right</text></svg>'}
 function col(p){return p>=70?'#14a46c':p>=45?'#e09b00':'#e5484d'}
 function report(){
   clearInterval(tick);app.hidden=false;var R=result(),E=R.est;
@@ -328,8 +344,10 @@ function report(){
   var face=E>=70?'cheer':E>=50?'stand':'think';
   var say=E>=75?'That is a strong base. Now it is about consistency at 75+.':E>=65?'Solid. The gap to the top universities is real but closable.':E>=50?'Good foundation. There are clear marks to win back, and the sections below show where.':'Early days. Follow the order below and retake this in four weeks.';
   var h='<div class="dg-rep"><div class="dg-hero"><img src="../assets/img/panda-'+face+'.webp" alt="Panda Sensei" width="110" height="133"><div><h2 tabindex="-1" id="dg-l">Your analysis report</h2><p>'+say+'</p></div>'+
-    '<div class="dg-big"><b>'+Math.round(R.lo)+'&ndash;'+Math.round(R.hi)+'</b><small>projected IMAT score out of 90</small></div></div>';
+    '<div class="dg-big"><div class="hring">'+ring(E/90,'#6b93ff',150,String(Math.round(E)),'out of 90')+'</div><small>Projected IMAT score<br>likely range '+Math.round(R.lo)+'&ndash;'+Math.round(R.hi)+'</small></div></div>';
   h+='<div class="dg-grid"><div><b>'+R.raw.toFixed(1)+'</b><span>raw score out of '+(DX.length*1.5)+'</span></div><div><b>'+R.c+' / '+R.w+' / '+R.b+'</b><span>right / wrong / blank</span></div><div><b>&minus;'+lost+'</b><span>marks lost to wrong answers</span></div><div><b>'+R.mins+' min</b><span>time spent'+(S.mode==='t'?' (limit 50)':'')+'</span></div></div>';
+  h+='<div class="dg-cards"><div class="dg-card dg-pie"><h2>Your answers</h2><div class="pie">'+donut(R.c,R.w,R.b)+'<ul class="lg"><li><i style="background:#14a46c"></i><b>'+R.c+'</b> right <span>+'+(R.c*1.5).toFixed(1)+'</span></li><li><i style="background:#e5484d"></i><b>'+R.w+'</b> wrong <span>&minus;'+(R.w*.4).toFixed(1)+'</span></li><li><i style="background:#9aa7c0"></i><b>'+R.b+'</b> blank <span>0</span></li></ul></div><p class="dg-note" style="margin-top:16px">Raw score: '+R.raw.toFixed(1)+' out of '+(DX.length*1.5)+'. A right answer earns 1.5 marks, a wrong one costs 0.4 and a blank costs nothing, exactly as on the real IMAT.</p></div>'+
+    '<div class="dg-card"><h2>Accuracy by section</h2><div class="srings">'+SEC.map(function(s){var x=R.by[s[0]];if(!x.n)return '';var p=x.r/x.n;return '<div>'+ring(p,col(Math.round(p*100)),84,Math.round(p*100)+'%','')+'<span>'+esc(s[1])+'</span></div>'}).join('')+'</div><p class="dg-note" style="margin-top:18px">Green means 70% or more, amber 45 to 69%, red below 45%. Sections with more questions on the real paper (Biology 23, Chemistry 15, Physics and maths 13) move your score the most.</p></div></div>';
   h+='<div class="dg-card"><h2>Section by section</h2>';
   var weakest=null,wp=101;
   SEC.forEach(function(s){var x=R.by[s[0]];if(!x.n)return;var p=Math.round(x.r/x.n*100),sec=Math.round(x.t/x.n);if(p<wp||(p===wp&&s[3]>(weakest?weakest[3]:0))){wp=p;weakest=s}
@@ -349,7 +367,7 @@ function report(){
   var miss=DX.map(function(d,k){return{d:d,k:k,a:S.ans[k]}}).filter(function(x){return x.a!==x.d.c});
   h+='<div class="dg-card dg-ex"><h2>Every answer you missed, explained</h2>'+(miss.length?miss.map(function(x){return '<details><summary>'+(x.k+1)+'. '+esc(x.d.q)+'</summary><p>'+(x.a==null?'<span class="no">Left blank.</span>':'<span class="no">Your answer:</span> '+esc(strip(x.d.o[x.a])))+'</p><p><span class="ok">Correct answer:</span> '+esc(strip(x.d.o[x.d.c]))+'</p><p>'+esc(x.d.e)+'</p></details>'}).join(''):'<p>Nothing to explain: you got every question right.</p>')+'</div>';
   h+='<div class="cta2" style="margin-top:22px"><div><h2>Turn this report into marks</h2><p>Our programs give you 2,000+ practice questions, 10 full mocks and a study plan built around your weak sections.</p></div><div class="btns"><a class="btn" href="'+PROG+'">See the programs</a><a class="btn ghost" href="'+WA+'">Ask Yousaf on WhatsApp</a></div></div>';
-  h+='<p class="dg-act"><button class="btn ghost sm" data-a="retake">Retake the diagnostic</button><a class="btn ghost sm" href="../roadmap/">Get my free study roadmap</a><button class="btn ghost sm" onclick="print()">Print or save as PDF</button></p></div>';
+  h+='<p class="dg-act"><button class="btn ghost sm" data-a="retake">Retake the diagnostic</button><a class="btn ghost sm" href="../roadmap/">Get my free study roadmap</a><button class="btn ghost sm" onclick="print()">Print or save as PDF</button><button class="btn ghost sm" data-a="copy">Copy a link to this report</button></p></div>';
   app.innerHTML=h;top();var l=document.getElementById('dg-l');if(l)l.focus({preventScroll:true});
 }
 })();
