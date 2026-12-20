@@ -149,7 +149,7 @@ body.no-bear .slot{display:none}
 .dg-cards{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
 .dg-u{width:100%;border-collapse:collapse;font-size:.93rem}.dg-u td{padding:8px 4px;border-bottom:1px solid var(--line)}.dg-u td:nth-child(2){text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}.dg-u td:last-child{text-align:right}
 .pill{display:inline-block;font:700 .7rem/1 var(--bd);text-transform:uppercase;letter-spacing:.04em;padding:5px 8px;border-radius:6px;white-space:nowrap}
-.pill.ok{background:#14a46c1a;color:#0f8a5a}.pill.mid{background:#f5a6231f;color:#c27803}.pill.no{background:#e5484d1a;color:#d13438}
+.pill.ok{background:#14a46c1a;color:#0f8a5a}.pill.mid{background:#f5a6231f;color:#c27803}.pill.no{background:#2457f51a;color:var(--link)}
 .dg-ex details{border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 8px;background:var(--card)}.dg-ex summary{cursor:pointer;font-weight:600}
 .dg-ex .ok{color:#0f8a5a;font-weight:700}.dg-ex .no{color:#d13438;font-weight:700}
 .dg-act{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
@@ -343,8 +343,8 @@ function report(){
     (R.topics.length?'<p style="margin-bottom:6px"><b>Topics to revise:</b></p><p>'+R.topics.slice(0,10).map(esc).join(', ')+'.</p>':'<p>You did not miss a single topic. Move on to full 60-question mocks.</p>')+
     '<h3 style="font-size:1rem;margin:18px 0 6px">Your guessing habit</h3><p style="margin:0">'+guess+'</p></div>';
   // universities
-  var rows=UNI.slice().sort(function(a,b){return a[1]-b[1]}).map(function(u){var d=E-u[1],st=d>=3?['ok','Above']:d>=-3?['mid','Borderline']:['no','Below'];return '<tr><td>'+esc(u[0])+'</td><td>'+u[1].toFixed(1)+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td></tr>'}).join('');
-  h+='<div class="dg-card"><h2>Against the 2026 cut-offs</h2><p class="dg-note" style="margin:0 0 10px">Your middle estimate ('+Math.round(E)+') next to each university\u2019s final 2026 non-EU Medicine cut-off. Cut-offs change every year; this is a guide, not a prediction.</p><table class="dg-u"><tbody>'+rows+'</tbody></table></div></div>';
+  var rows=UNI.slice().sort(function(a,b){return a[1]-b[1]}).map(function(u){var d=E-u[1],st=d>=3?['ok','Above']:d>=0?['mid','Borderline']:['no','+'+(-d).toFixed(1)+' needed'];return '<tr><td>'+esc(u[0])+'</td><td>'+u[1].toFixed(1)+'</td><td><span class="pill '+st[0]+'">'+st[1]+'</span></td></tr>'}).join('');
+  h+='<div class="dg-card"><h2>Against the 2026 cut-offs</h2><p class="dg-note" style="margin:0 0 10px">Your middle estimate ('+Math.round(E)+') next to each university\u2019s final 2026 non-EU Medicine cut-off, and how many marks you would need to add. Cut-offs change every year; this is a guide, not a prediction.</p><table class="dg-u"><tbody>'+rows+'</tbody></table></div></div>';
   // explanations
   var miss=DX.map(function(d,k){return{d:d,k:k,a:S.ans[k]}}).filter(function(x){return x.a!==x.d.c});
   h+='<div class="dg-card dg-ex"><h2>Every answer you missed, explained</h2>'+(miss.length?miss.map(function(x){return '<details><summary>'+(x.k+1)+'. '+esc(x.d.q)+'</summary><p>'+(x.a==null?'<span class="no">Left blank.</span>':'<span class="no">Your answer:</span> '+esc(strip(x.d.o[x.a])))+'</p><p><span class="ok">Correct answer:</span> '+esc(strip(x.d.o[x.d.c]))+'</p><p>'+esc(x.d.e)+'</p></details>'}).join(''):'<p>Nothing to explain: you got every question right.</p>')+'</div>';
