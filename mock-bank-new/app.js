@@ -35,7 +35,7 @@ const WALL = {
   locked: ['Your account is locked for a check', 'It loaded a very large number of questions in a short time. Message us and we’ll sort it out.'],
   device: ['This account is already on two devices', 'Each account works on two devices. If you changed your phone or computer, message us and we’ll reset it.']
 };
-function wall(s) { const [h, t] = WALL[s] || WALL.none; gate(`<div class="msg"><h1>${h}</h1><p class="mute">${t}</p><a class="btn" href="https://www.instagram.com/imat_sensei/" target="_blank" rel="noopener">Message us on Instagram</a><button class="link" id="ag">Check again</button><button class="link" id="so">Log out</button></div>`); $('#ag').onclick = boot; $('#so').onclick = out; }
+function wall(s) { const [h, t] = WALL[s] || WALL.none; gate(`<div class="msg"><h1>${h}</h1><p class="mute">${t}</p><a class="btn" href="https://wa.me/message/SCJN34K5T4C3E1" target="_blank" rel="noopener">Message us on WhatsApp</a><button class="link" id="ag">Check again</button><button class="link" id="so">Log out</button></div>`); $('#ag').onclick = boot; $('#so').onclick = out; }
 const out = async () => { await auth.signOut(); login(); };
 async function boot() {
   if (auth.recovery()) return newPassword();
