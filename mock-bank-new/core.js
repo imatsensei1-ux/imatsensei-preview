@@ -27,7 +27,7 @@ async function call(path, body, method = 'POST', token = S?.at) {
     r = await fetch(URL_ + path, { method, headers: { apikey: KEY, 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: body === undefined ? undefined : JSON.stringify(body) });
   } catch { throw Object.assign(new Error('offline'), { code: 'offline' }); }
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw Object.assign(new Error(j.message || j.msg || j.error_description || 'error'), { code: j.message || j.error_code || j.msg || 'error', status: r.status });
+  if (!r.ok) throw Object.assign(new Error(j.message || j.msg || j.error_description || 'error'), { code: j.error_code || j.message || j.msg || 'error', status: r.status });
   return j;
 }
 async function fresh() {
@@ -40,15 +40,11 @@ export const auth = {
   get user() { return S?.user; },
   async signIn(email, password) { return keep(await call('/auth/v1/token?grant_type=password', { email, password }, 'POST', null)); },
   async signOut() { try { await call('/auth/v1/logout', {}); } catch {} S = null; store.set('session', null); },
-  forgot: email => call('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), { email }, 'POST', null),
+  forgot: (email, page) => call('/functions/v1/password-link', { email, page }, 'POST', null),
+  // the emailed link ends in #reset=…; it is used only when the new password is saved
+  resetToken() { const t = /^#reset=([\w-]{20,200})$/.exec(location.hash)?.[1]; if (t) history.replaceState(null, '', location.pathname); return t; },
+  async useReset(t) { return keep(await call('/auth/v1/verify', { type: 'recovery', token_hash: t }, 'POST', null)); },
   async password(password) { await fresh(); return call('/auth/v1/user', { password }, 'PUT'); },
-  // a "reset password" email brings the student back here with a token in the address
-  recovery() {
-    const h = new URLSearchParams(location.hash.slice(1));
-    if (h.get('type') !== 'recovery' || !h.get('access_token')) return false;
-    keep({ access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600 });
-    history.replaceState(null, '', location.pathname); return true;
-  },
   level() { try { return JSON.parse(atob(S.at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal; } catch { return S?.aal; } },
   async factors() { await fresh(); return (await call('/auth/v1/user', undefined, 'GET')).factors || []; },
   async enrol() { await fresh(); return call('/auth/v1/factors', { friendly_name: 'IMAT Sensei admin ' + Date.now().toString(36), factor_type: 'totp' }); },
@@ -78,3 +74,30 @@ export function line(pts, { max, min = 0, h = 190, marks = [], unit = '' }) {
 /* days without practice still get a place on the chart */
 export const fill = (rows, n) => { const m = Object.fromEntries((rows || []).map(r => [r.d, r])); return Array.from({ length: n }, (_, i) => { const d = new Date(utc() - (n - 1 - i) * 864e5).toISOString().slice(0, 10); return m[d] || { d, n: 0, ok: 0 }; }); };
 export const bars = (rows, k = 'n') => { const m = Math.max(1, ...rows.map(r => r[k])); return `<div class="bars" role="img" aria-label="${esc(rows.map(r => day(r.d) + ': ' + r[k]).join(', '))}">${rows.map(r => `<i title="${esc(day(r.d))}: ${num(r[k])}" style="height:${r[k] ? Math.max(6, 100 * r[k] / m) : 2}%"${r[k] ? '' : ' class="z"'}></i>`).join('')}</div>`; };
+
+/* forgot and reset password, shared by both login pages */
+export function resetPages({ gate, login, boot, page, min }) {
+  const err = t => { $('#er').textContent = t; $('#er').hidden = !t; $('.btn').disabled = false; };
+  return {
+    ask(email = '') {
+      gate(`<form id="f"><h1>Reset your password</h1><p class="mute">We’ll email you a link to choose a new one.</p><label class="field">Email<input id="em" type="email" autocomplete="username" required value="${esc(email)}"></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Send the link</button><button type="button" class="link" id="bk">Back to log in</button></form>`);
+      $('#bk').onclick = () => login();
+      $('#f').onsubmit = async e => { e.preventDefault(); $('.btn').disabled = true; const m = $('#em').value.trim(); try { await auth.forgot(m, page); store.set('email', m); login('If this email has an account, the link is on its way. It works for one hour. Check your spam folder too.'); } catch (x) { err(x.code === 'offline' ? 'No internet connection. Check it and try again.' : 'That didn’t work. Try again in a minute.'); } };
+    },
+    choose(token) {
+      let used = false, factor = null;
+      gate(`<form id="f"><h1>Choose a new password</h1><label class="field">New password<input id="pw" type="password" autocomplete="new-password" minlength="${min}" required></label><p class="small mute">At least ${min} characters. Use one you don’t use anywhere else.</p><label class="field" id="cf" hidden>6-digit code from your authenticator app<input id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}"></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Save the password</button></form>`);
+      $('#f').onsubmit = async e => {
+        e.preventDefault(); $('.btn').disabled = true; $('#er').hidden = true;
+        try {
+          if (!used) { await auth.useReset(token); used = true; factor = (await auth.factors()).find(f => f.status === 'verified'); if (factor) { $('#cf').hidden = false; $('#c').required = true; $('#c').focus(); return err('This account has a second step. Type the code from your app too.'); } }
+          if (factor) { try { await auth.verify(factor.id, $('#c').value.replace(/\s/g, '')); factor = null; $('#cf').hidden = true; $('#c').required = false; } catch { return err('That code wasn’t right. Wait for the next one and try again.'); } }
+          await auth.password($('#pw').value); say('Password saved'); boot();
+        } catch (x) {
+          if (!used && x.code !== 'offline') { login('This link has expired or was already used. Ask for a new one below.'); return; }
+          err({ offline: 'No internet connection. Check it and try again.', same_password: 'That is your old password. Choose a different one.', weak_password: 'That password is too easy to guess. Choose a longer one.' }[x.code] || 'That didn’t work. Try again.');
+        }
+      };
+    }
+  };
+}
