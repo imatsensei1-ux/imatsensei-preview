@@ -40,14 +40,14 @@ export const auth = {
   get user() { return S?.user; },
   async signIn(email, password) { return keep(await call('/auth/v1/token?grant_type=password', { email, password }, 'POST', null)); },
   async signOut() { try { await call('/auth/v1/logout', {}); } catch {} S = null; store.set('session', null); },
-  forgot: (email, page) => call('/functions/v1/password-link', { email, page }, 'POST', null),
+  forgot: (email, page) => call('/functions/v1/password-link', { email, page, at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }, 'POST', null),
   // the emailed link ends in #reset=…; it is used only when the new password is saved
   resetToken() { const t = /^#reset=([\w-]{20,200})$/.exec(location.hash)?.[1]; if (t) history.replaceState(null, '', location.pathname); return t; },
   async useReset(t) { return keep(await call('/auth/v1/verify', { type: 'recovery', token_hash: t }, 'POST', null)); },
   async password(password) { await fresh(); return call('/auth/v1/user', { password }, 'PUT'); },
   level() { try { return JSON.parse(atob(S.at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal; } catch { return S?.aal; } },
   async factors() { await fresh(); return (await call('/auth/v1/user', undefined, 'GET')).factors || []; },
-  async enrol() { await fresh(); return call('/auth/v1/factors', { friendly_name: 'IMAT Sensei admin ' + Date.now().toString(36), factor_type: 'totp' }); },
+  async enrol() { await fresh(); return call('/auth/v1/factors', { friendly_name: 'IMAT Sensei admin ' + Date.now().toString(36), factor_type: 'totp', issuer: 'IMAT Sensei' }); },
   async verify(id, code) { await fresh(); const c = await call(`/auth/v1/factors/${id}/challenge`, {}); keep(await call(`/auth/v1/factors/${id}/verify`, { challenge_id: c.id, code })); S.aal = 'aal2'; store.set('session', S); }
 };
 export const device = () => { let d = store.get('device'); if (!d) { d = (crypto.randomUUID?.() || Math.random().toString(36).slice(2) + Date.now().toString(36)); store.set('device', d); } return d; };
@@ -75,6 +75,8 @@ export function line(pts, { max, min = 0, h = 190, marks = [], unit = '' }) {
 export const fill = (rows, n) => { const m = Object.fromEntries((rows || []).map(r => [r.d, r])); return Array.from({ length: n }, (_, i) => { const d = new Date(utc() - (n - 1 - i) * 864e5).toISOString().slice(0, 10); return m[d] || { d, n: 0, ok: 0 }; }); };
 export const bars = (rows, k = 'n') => { const m = Math.max(1, ...rows.map(r => r[k])); return `<div class="bars" role="img" aria-label="${esc(rows.map(r => day(r.d) + ': ' + r[k]).join(', '))}">${rows.map(r => `<i title="${esc(day(r.d))}: ${num(r[k])}" style="height:${r[k] ? Math.max(6, 100 * r[k] / m) : 2}%"${r[k] ? '' : ' class="z"'}></i>`).join('')}</div>`; };
 
+/* a "Show" button inside every password field, so a typing slip can be seen */
+export const peek = () => $$('input[type=password]').forEach(i => { const b = document.createElement('button'); b.type = 'button'; b.className = 'peek'; b.textContent = 'Show'; i.parentElement.append(b); b.onclick = () => { const on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; i.focus(); }; });
 /* forgot and reset password, shared by both login pages */
 export function resetPages({ gate, login, boot, page, min }) {
   const err = t => { $('#er').textContent = t; $('#er').hidden = !t; $('.btn').disabled = false; };
@@ -82,21 +84,22 @@ export function resetPages({ gate, login, boot, page, min }) {
     ask(email = '') {
       gate(`<form id="f"><h1>Reset your password</h1><p class="mute">We’ll email you a link to choose a new one.</p><label class="field">Email<input id="em" type="email" autocomplete="username" required value="${esc(email)}"></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Send the link</button><button type="button" class="link" id="bk">Back to log in</button></form>`);
       $('#bk').onclick = () => login();
-      $('#f').onsubmit = async e => { e.preventDefault(); $('.btn').disabled = true; const m = $('#em').value.trim(); try { await auth.forgot(m, page); store.set('email', m); login('If this email has an account, the link is on its way. It works for one hour. Check your spam folder too.'); } catch (x) { err(x.code === 'offline' ? 'No internet connection. Check it and try again.' : 'That didn’t work. Try again in a minute.'); } };
+      $('#f').onsubmit = async e => { e.preventDefault(); $('.btn').disabled = true; const m = $('#em').value.trim(); try { await auth.forgot(m, page); store.set('email', m); login('If this email has an account, the link is on its way. It works once, for one hour. If you asked more than once, use the newest email. Check your spam folder too.'); } catch (x) { err(x.code === 'offline' ? 'No internet connection. Check it and try again.' : 'That didn’t work. Try again in a minute.'); } };
     },
     choose(token) {
       let used = false, factor = null;
-      gate(`<form id="f"><h1>Choose a new password</h1><label class="field">New password<input id="pw" type="password" autocomplete="new-password" minlength="${min}" required></label><p class="small mute">At least ${min} characters. Use one you don’t use anywhere else.</p><label class="field" id="cf" hidden>6-digit code from your authenticator app<input id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}"></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Save the password</button></form>`);
+      gate(`<form id="f"><h1>Choose a new password</h1>${store.get('email') ? `<p class="mute">For ${esc(store.get('email'))}</p><input type="email" autocomplete="username" value="${esc(store.get('email'))}" hidden>` : ''}<label class="field">New password<input id="pw" type="password" autocomplete="new-password" minlength="${min}" required></label><p class="small mute">At least ${min} characters. Use one you don’t use anywhere else.</p><label class="field" id="cf" hidden>6-digit code from your authenticator app<input id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}"></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Save the password</button></form>`); peek();
       $('#f').onsubmit = async e => {
         e.preventDefault(); $('.btn').disabled = true; $('#er').hidden = true;
         try {
           if (!used) { await auth.useReset(token); used = true; factor = (await auth.factors()).find(f => f.status === 'verified'); if (factor) { $('#cf').hidden = false; $('#c').required = true; $('#c').focus(); return err('This account has a second step. Type the code from your app too.'); } }
           if (factor) { try { await auth.verify(factor.id, $('#c').value.replace(/\s/g, '')); factor = null; $('#cf').hidden = true; $('#c').required = false; } catch { return err('That code wasn’t right. Wait for the next one and try again.'); } }
-          await auth.password($('#pw').value); say('Password saved'); boot();
+          await auth.password($('#pw').value); if (auth.user?.email) store.set('email', auth.user.email);
         } catch (x) {
-          if (!used && x.code !== 'offline') { login('This link has expired or was already used. Ask for a new one below.'); return; }
-          err({ offline: 'No internet connection. Check it and try again.', same_password: 'That is your old password. Choose a different one.', weak_password: 'That password is too easy to guess. Choose a longer one.' }[x.code] || 'That didn’t work. Try again.');
+          if (!used && x.code !== 'offline') { login('This link was already used or is more than an hour old, so nothing was changed. If you saved a password with it before, log in with that one. If not, press “Forgot your password?” for a new link.'); return; }
+          err({ offline: 'No internet connection. Check it and try again.', same_password: 'That is your old password. Choose a different one.', weak_password: 'That password is too easy to guess. Choose a longer one.' }[x.code] || 'The password wasn’t saved. Try again.'); return;
         }
+        boot('Your new password is saved.');
       };
     }
   };

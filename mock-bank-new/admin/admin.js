@@ -1,4 +1,4 @@
-import { $, $$, esc, num, plural, day, ago, mins, store, auth, admin as send, say, sheet, bars, resetPages } from '../core.js';
+import { $, $$, esc, num, plural, day, ago, mins, store, auth, admin as send, say, sheet, bars, resetPages, peek } from '../core.js';
 let seq = 0;
 const admin = async (...a) => { const s = seq, r = await send(...a); if (s !== seq) throw { stale: true }; return r; }; /* a page left behind never draws over the new one */
 const root = $('#root'), IMG = '../../assets/img/', L = 'ABCDE';
@@ -11,23 +11,35 @@ const opt = (o, v, first) => (first ? `<option value="">${first}</option>` : '')
 
 const gate = h => { root.innerHTML = `<div class="gate"><div class="l"><a class="brand" href="../"><img src="${IMG}logo.png" alt="">IMAT Sensei</a><div><h1>Admin</h1><p>Students, questions, reports and access in one place.</p></div><img class="p" src="${IMG}panda-point.webp" alt=""></div><div class="r">${h}</div></div>`; };
 function login(note = '') {
-  gate('<form id="f"><h1>Admin login</h1>' + (note ? `<p class="mute">${esc(note)}</p>` : '') + '<label class="field">Email<input id="em" type="email" autocomplete="username" required></label><label class="field">Password<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Continue</button><button type="button" class="link" id="fg">Forgot your password?</button></form>'); $('#em').value = store.get('email') || ''; $('#fg').onclick = () => pass.ask($('#em').value.trim());
+  gate('<form id="f"><h1>Admin login</h1>' + (note ? `<p class="mute">${esc(note)}</p>` : '') + '<label class="field">Email<input id="em" type="email" autocomplete="username" required></label><label class="field">Password<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Continue</button><button type="button" class="link" id="fg">Forgot your password?</button></form>'); $('#em').value = store.get('email') || ''; $('#fg').onclick = () => pass.ask($('#em').value.trim()); peek();
   $('#f').onsubmit = async e => { e.preventDefault(); $('.btn').disabled = true; try { await auth.signIn($('#em').value.trim(), $('#pw').value); await boot(); } catch (x) { $('#er').textContent = x.code === 'offline' ? ERR.offline : 'That email and password don’t match.'; $('#er').hidden = false; $('.btn').disabled = false; } };
 }
-const pass = resetPages({ gate, login: n => login(n), boot: () => boot(), page: 'admin', min: 12 });
-async function second() {
-  let f = (await auth.factors()).find(x => x.status === 'verified'), extra = '';
-  if (!f) { const n = await auth.enrol(); f = n; const q = n.totp.qr_code; extra = `<p class="mute">Do this once. Install an authenticator app on your phone (Google Authenticator works), scan this code with it, then type the 6 digits it shows.</p><div class="qr">${q.startsWith('data:') ? `<img alt="Code to scan" src="${esc(q)}">` : `<img alt="Code to scan" src="data:image/svg+xml,${encodeURIComponent(q)}">`}</div><p class="small mute">Can’t scan? Type this key into the app: <b style="overflow-wrap:anywhere">${esc(n.totp.secret)}</b></p>`; }
-  gate(`<form id="f"><h1>${extra ? 'Set up your second step' : 'Enter your code'}</h1>${extra || '<p class="mute">Open your authenticator app and type the 6 digits.</p>'}<label class="field">6-digit code<input id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" required></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Open the admin page</button><button type="button" class="link" id="so">Use another account</button></form>`);
-  $('#so').onclick = async () => { await auth.signOut(); login(); }; $('#f').onsubmit = async e => { e.preventDefault(); $('.btn').disabled = true; try { await auth.verify(f.id, $('#c').value.replace(/\s/g, '')); boot(); } catch { $('#er').textContent = 'That code wasn’t right. Wait for the next one and try again.'; $('#er').hidden = false; $('.btn').disabled = false; } };
+const pass = resetPages({ gate, login: n => login(n), boot: n => boot(n), page: 'admin', min: 12 });
+const PHONE = /iPhone|iPad|Android/.test(navigator.userAgent), half = { get() { try { return JSON.parse(sessionStorage.getItem('mb-half')); } catch { return null; } }, set(v) { try { v ? sessionStorage.setItem('mb-half', JSON.stringify(v)) : sessionStorage.removeItem('mb-half'); } catch {} } };
+async function second(note = '') {
+  const all = await auth.factors(); let f = all.find(x => x.status === 'verified'), extra = '';
+  if (!f) {
+    // keep the same key if the phone reloads this page while the person is in the authenticator app
+    let n = half.get(); if (!n || !all.some(x => x.id === n.id)) { n = await auth.enrol(); half.set({ id: n.id, totp: n.totp }); }
+    f = n; const q = n.totp.qr_code, key = n.totp.secret, pic = `<div class="qr"><img alt="Code to scan" src="${q.startsWith('data:') ? esc(q) : 'data:image/svg+xml,' + encodeURIComponent(q)}"></div>`;
+    const copy = `<button type="button" class="btn o" id="ck">Copy the key</button>`;
+    extra = PHONE ? `<p class="mute">Do this once. It keeps your admin page closed even if someone learns your password.</p><ol class="steps"><li>Press the button. Your phone opens its Passwords or authenticator app. Choose <b>IMAT Sensei</b> or add a new entry there.<a class="btn" href="${esc(n.totp.uri)}">Add to my phone</a></li><li>Come back here and type the 6 digits it shows.</li></ol><details><summary>The button does nothing?</summary><p class="small mute">Install Google Authenticator, press +, choose “Enter a setup key”, type IMAT Sensei as the name and paste this key.</p>${copy}</details>`
+      : `<p class="mute">Do this once. Install Google Authenticator on your phone, scan this code with it, then type the 6 digits it shows.</p>${pic}<details><summary>Can’t scan it?</summary><p class="small mute">In the app choose “Enter a setup key” and paste this key: <b style="overflow-wrap:anywhere">${esc(key)}</b></p>${copy}</details>`;
+  }
+  gate(`<form id="f"><h1>${extra ? 'Set up your second step' : 'Enter your code'}</h1>${note ? `<p class="good" role="status">${esc(note)}</p>` : ''}${extra || '<p class="mute">Open your authenticator app and type the 6 digits.</p>'}<label class="field">6-digit code<input id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}" required></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Open the admin page</button><button type="button" class="link" id="so">Use another account</button></form>`);
+  const ck = $('#ck'); if (ck) ck.onclick = async () => { try { await navigator.clipboard.writeText(f.totp.secret); ck.textContent = 'Copied'; } catch { ck.outerHTML = `<b style="overflow-wrap:anywhere">${esc(f.totp.secret)}</b>`; } };
+  $('#so').onclick = async () => { half.set(null); await auth.signOut(); login(); };
+  $('#f').onsubmit = async e => { e.preventDefault(); $('#f > .btn').disabled = true; $('#er').hidden = true; try { await auth.verify(f.id, $('#c').value.replace(/\s/g, '')); half.set(null); } catch (x) { $('#er').textContent = x.code === 'offline' ? ERR.offline : 'That code wasn’t right. Wait for the next one and try again.'; $('#er').hidden = false; $('#f > .btn').disabled = false; return; } boot(); };
 }
-async function boot() {
+/* never leave the person on a form that has already done its job */
+const stuck = (note, e) => { if (e.code === 'signed_out') return login(note); gate(`<div class="msg"><h1>${e.code === 'offline' ? 'No connection' : 'The next step didn’t open'}</h1>${note ? `<p class="good">${esc(note)}</p>` : ''}<p class="mute">${e.code === 'offline' ? 'Check your internet and try again.' : 'Your login is fine. Try again, and if it keeps happening, tell Claude: “second step, ' + esc(e.code) + '”.'}</p><button class="btn" id="rt">Try again</button></div>`); $('#rt').onclick = () => boot(note); };
+async function boot(note = '') {
   const reset = auth.resetToken(); if (reset) return pass.choose(reset);
   if (!auth.user) return login();
   try { await admin('news'); } catch (e) {
-    if (e.code === 'second_step') return second().catch(oops); if (e.code === 'signed_out') return login();
+    if (e.code === 'second_step') return second(note).catch(x => stuck(note, x)); if (e.code === 'signed_out') return login(note);
     if (e.code === 'not_staff') { gate('<div class="msg"><h1>This account isn’t an admin</h1><p class="mute">Log in with the owner’s account.</p><button class="btn" id="so">Use another account</button></div>'); $('#so').onclick = async () => { await auth.signOut(); login(); }; return; }
-    gate('<div class="msg"><p>No connection to the server.</p><button class="btn" id="rt">Try again</button></div>'); $('#rt').onclick = boot; return;
+    gate('<div class="msg"><p>No connection to the server.</p><button class="btn" id="rt">Try again</button></div>'); $('#rt').onclick = () => boot(note); return;
   }
   root.innerHTML = `<div id="app"><nav class="side" aria-label="Admin"><a class="brand" href="#overview"><img src="${IMG}logo.png" alt="">Admin</a>${Object.entries(PAGES).map(([k, [n, d]]) => `<a class="nav" href="#${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>${n}${k === 'reports' ? '<span class="badge" id="rb" hidden></span>' : ''}</a>`).join('')}<a class="nav" href="../" style="margin-top:auto">Student view</a><button class="me" id="so"><span>Log out</span></button></nav><main id="m"></main></div>`;
   $('#so').onclick = async () => { await auth.signOut(); login(); }; route();

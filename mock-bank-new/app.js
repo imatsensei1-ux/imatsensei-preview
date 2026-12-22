@@ -1,4 +1,4 @@
-import { $, $$, esc, num, plural, day, ago, clock, mins, store, auth, mb, label, figure, say, sheet, theme, line, bars, fill, inDays, resetPages } from './core.js';
+import { $, $$, esc, num, plural, day, ago, clock, mins, store, auth, mb, label, figure, say, sheet, theme, line, bars, fill, inDays, resetPages, peek } from './core.js';
 const root = $('#root'), IMG = '../assets/img/', L = 'ABCDE';
 const I = { home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10', practice: 'M4 5h11v14H4zM15 8h5v11h-5M7 9h5M7 13h5', mocks: 'M12 21a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 8v5l3 2M9.5 2h5', mistakes: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9l6 6M15 9l-6 6', progress: 'M4 20V4M4 20h16M8 16l4-5 3 3 5-7' };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
@@ -22,9 +22,9 @@ const gate = inner => { root.innerHTML = `<div class="gate"><div class="l"><a cl
 function login(note = '') {
   gate(`<form id="f"><h1>Log in</h1>${note ? `<p class="mute">${esc(note)}</p>` : ''}<label class="field">Email<input id="em" type="email" autocomplete="username" required value="${esc(store.get('email') || '')}"></label><label class="field">Password<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Log in</button><button type="button" class="link" id="fg">Forgot your password?</button><p class="small mute">Same account as before. No access yet? <a href="../#programs">See the programs</a>.</p></form>`);
   $('#f').onsubmit = async e => { e.preventDefault(); const b = $('.btn', e.target); b.disabled = true; $('#er').hidden = true; try { store.set('email', $('#em').value.trim()); await auth.signIn($('#em').value.trim(), $('#pw').value); await boot(); } catch (x) { $('#er').textContent = ERR[x.code] || (/credentials/i.test(x.message) ? ERR.invalid_credentials : 'Login didn’t work. Try again in a minute.'); $('#er').hidden = false; b.disabled = false; } };
-  $('#fg').onclick = () => pass.ask($('#em').value.trim());
+  $('#fg').onclick = () => pass.ask($('#em').value.trim()); peek();
 }
-const pass = resetPages({ gate, login: n => login(n), boot: () => boot(), page: 'student', min: 8 });
+const pass = resetPages({ gate, login: n => login(n), boot: n => { if (n) say(n); boot(); }, page: 'student', min: 8 });
 const WALL = {
   none: ['Your account has no access yet', 'Your login works. Access starts when you join a program or buy the mock bank. Message us and we’ll switch it on.'],
   not_open: ['The new mock bank opens soon', 'We’re testing it with a few students first. Your account, your results and your access stay the same.'],
