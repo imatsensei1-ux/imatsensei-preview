@@ -1,4 +1,4 @@
-import { $, $$, esc, num, plural, day, ago, mins, store, auth, admin as send, say, sheet, bars, resetPages, peek } from '../core.js?v=1354e53f5f';
+import { $, $$, esc, num, plural, day, ago, mins, store, auth, admin as send, say, sheet, bars, resetPages, peek } from '../core.js?v=31d14ab76d';
 let seq = 0;
 const admin = async (...a) => { const s = seq, r = await send(...a); if (s !== seq) throw { stale: true }; return r; }; /* a page left behind never draws over the new one */
 const root = $('#root'), IMG = '../../assets/img/', L = 'ABCDE';

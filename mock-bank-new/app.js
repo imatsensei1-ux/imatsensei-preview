@@ -1,4 +1,4 @@
-import { $, $$, esc, num, plural, day, ago, clock, mins, store, auth, mb, label, figure, say, sheet, theme, line, bars, fill, inDays, resetPages, peek } from './core.js?v=1354e53f5f';
+import { $, $$, esc, num, plural, day, ago, clock, mins, store, auth, mb, label, figure, say, sheet, theme, line, bars, fill, inDays, resetPages, peek } from './core.js?v=31d14ab76d';
 const root = $('#root'), IMG = '../assets/img/', L = 'ABCDE';
 const I = { home: 'M3 11.5 12 4l9 7.5M5.5 10v10h13V10', practice: 'M4 5h11v14H4zM15 8h5v11h-5M7 9h5M7 13h5', mocks: 'M12 21a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 8v5l3 2M9.5 2h5', mistakes: 'M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM9 9l6 6M15 9l-6 6', progress: 'M4 20V4M4 20h16M8 16l4-5 3 3 5-7' };
 const icon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${I[k]}"/></svg>`;
@@ -20,14 +20,14 @@ const busy = async (b, f) => { b.disabled = true; try { return await f(); } catc
 /* ---------- login and access ---------- */
 const gate = inner => { root.innerHTML = `<div class="gate"><div class="l"><a class="brand" href="../"><img src="${IMG}logo.png" alt="">IMAT Sensei</a><div><h1>Train for the IMAT the way it is written now</h1><p>Full mocks, chapter practice and a mistake book, built on the papers since 2023.</p></div><img class="p" src="${IMG}panda-wave.webp" alt=""></div><div class="r">${inner}</div></div>`; };
 function login(note = '') {
-  gate(`<form id="f"><h1>Log in</h1>${note ? `<p class="mute">${esc(note)}</p>` : ''}<label class="field">Email<input id="em" type="email" autocomplete="username" required value="${esc(store.get('email') || '')}"></label><label class="field">Password<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Log in</button><button type="button" class="link" id="fg">Forgot your password?</button><p class="small mute">Same account as before. No access yet? <a href="../#programs">See the programs</a>.</p></form>`);
+  gate(`<form id="f"><h1>Log in</h1>${note ? `<p class="mute">${esc(note)}</p>` : ''}<label class="field">Email<input id="em" type="email" autocomplete="username" required value="${esc(store.get('email') || '')}"></label><label class="field">Password<input id="pw" type="password" autocomplete="current-password" required></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Log in</button><button type="button" class="link" id="fg">Forgot your password?</button><p class="small mute new">Used the old mock bank? Your account is the same.</p><button type="button" class="btn o" id="jn">Create an account</button></form>`);
   $('#f').onsubmit = async e => { e.preventDefault(); const b = $('.btn', e.target); b.disabled = true; $('#er').hidden = true; try { store.set('email', $('#em').value.trim()); await auth.signIn($('#em').value.trim(), $('#pw').value); await boot(); } catch (x) { $('#er').textContent = ERR[x.code] || (/credentials/i.test(x.message) ? ERR.invalid_credentials : 'Login didn’t work. Try again in a minute.'); $('#er').hidden = false; b.disabled = false; } };
-  $('#fg').onclick = () => pass.ask($('#em').value.trim()); peek();
+  $('#fg').onclick = () => pass.ask($('#em').value.trim()); $('#jn').onclick = () => pass.join($('#em').value.trim()); peek();
 }
 const pass = resetPages({ gate, login: n => login(n), boot: n => { if (n) say(n); boot(); }, page: 'student', min: 8 });
 const WALL = {
-  none: ['Your account has no access yet', 'Your login works. Access starts when you join a program or buy the mock bank. Message us and we’ll switch it on.'],
-  not_open: ['The new mock bank opens soon', 'We’re testing it with a few students first. Your account, your results and your access stay the same.'],
+  none: ['Your account has no access yet', 'Your login works. Access starts when you join a program or buy the mock bank. Message us and we’ll switch it on. <a href="../#programs">See the programs</a>.'],
+  not_open: ['The new mock bank opens soon', 'We’re testing it with a few students first. Your account and your access stay the same.'],
   paused: ['Your access is paused', 'Message us if you think this is a mistake.'], ended: ['Your access has ended', 'Your results are saved. Message us to continue.'],
   locked: ['Your account is locked for a check', 'It loaded a very large number of questions in a short time. Message us and we’ll sort it out.'],
   device: ['This account is already on two devices', 'Each account works on two devices. If you changed your phone or computer, message us and we’ll reset it.']
@@ -102,7 +102,15 @@ function setup(subject, list) {
 }
 async function begin(p) { try { const s = await mb('start', p); if (s.locked) return boot(); s.kind === 'mock' || s.kind === 'marathon' ? Exam(s) : Drill(s); } catch (e) { oops(e); } }
 async function resume(id) { try { const s = await mb('load', { id }); if (s.status === 'done') return Report(s); s.kind === 'mock' || s.kind === 'marathon' ? Exam(s) : Drill(s); } catch (e) { oops(e); } }
-const overlay = html => { $('.run')?.remove(); const r = document.createElement('div'); r.className = 'run'; r.innerHTML = html; document.body.append(r); return r; };
+// a full-screen view gets its own step in the browser's history, so the phone's Back button leaves the round instead of the site
+const overlay = html => {
+  const old = $('.run'), r = document.createElement('div'); if (old) Element.prototype.remove.call(old); if (!history.state?.run) history.pushState({ run: 1 }, '');
+  r.className = 'run'; r.innerHTML = html; r.at = location.hash; r.remove = () => { Element.prototype.remove.call(r); if (history.state?.run) history.replaceState(null, ''); }; document.body.append(r); return r;
+};
+addEventListener('popstate', () => {
+  const r = $('.run'); if (!r || history.state?.run) return; history.pushState({ run: 1 }, '', r.at || '#home');
+  const d = $$('dialog[open]').pop(); if (d) return d.close(); const b = $('#c', r) || $('#x', r); b ? b.click() : say('Your answers are saved. Press Finish to end, or close the page and come back later.');
+});
 const wm = () => `<div class="wm" aria-hidden="true">${esc(me.email)}</div>`;
 const head = q => `${q.t ? `<div class="passage">${esc(q.t)}</div>` : ''}<p class="stem">${esc(q.q)}</p>${figure(q)}`;
 const note = (q, i) => i !== q.k && q.w?.[i] ? `<em class="nt">${esc(q.w[i])}</em>` : ''; /* why this option is wrong */

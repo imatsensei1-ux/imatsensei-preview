@@ -40,9 +40,9 @@ export const auth = {
   get user() { return S?.user; },
   async signIn(email, password) { return keep(await call('/auth/v1/token?grant_type=password', { email, password }, 'POST', null)); },
   async signOut() { try { await call('/auth/v1/logout', {}); } catch {} S = null; store.set('session', null); },
-  forgot: (email, page) => call('/functions/v1/password-link', { email, page, at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }, 'POST', null),
-  // the emailed link ends in #reset=…; it is used only when the new password is saved
-  resetToken() { const t = /^#reset=([\w-]{20,200})$/.exec(location.hash)?.[1]; if (t) history.replaceState(null, '', location.pathname); return t; },
+  forgot: (email, page, name) => call('/functions/v1/password-link', { email, page, name, at: new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) }, 'POST', null),
+  // the emailed link ends in #reset=… or, for a new account, #start=…; it is used only when the password is saved
+  resetToken() { const t = /^#(reset|start)=([\w-]{20,200})$/.exec(location.hash); if (!t) return; history.replaceState(null, '', location.pathname); return { token: t[2], first: t[1] === 'start' }; },
   async useReset(t) { return keep(await call('/auth/v1/verify', { type: 'recovery', token_hash: t }, 'POST', null)); },
   async password(password) { await fresh(); return call('/auth/v1/user', { password }, 'PUT'); },
   level() { try { return JSON.parse(atob(S.at.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal; } catch { return S?.aal; } },
@@ -86,9 +86,14 @@ export function resetPages({ gate, login, boot, page, min }) {
       $('#bk').onclick = () => login();
       $('#f').onsubmit = async e => { e.preventDefault(); $('.btn').disabled = true; const m = $('#em').value.trim(); try { await auth.forgot(m, page); store.set('email', m); login('If this email has an account, the link is on its way. It works once, for one hour. If you asked more than once, use the newest email. Check your spam folder too.'); } catch (x) { err(x.code === 'offline' ? 'No internet connection. Check it and try again.' : 'That didn’t work. Try again in a minute.'); } };
     },
-    choose(token) {
+    join(email = '') {
+      gate(`<form id="f"><h1>Create your account</h1><p class="mute">We’ll email you a link to choose your password.</p><label class="field">Your name<input id="nm" autocomplete="name" minlength="2" maxlength="60" required></label><label class="field">Email<input id="em" type="email" autocomplete="email" required value="${esc(email)}"></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Send the link</button><button type="button" class="link" id="bk">Back to log in</button><p class="small mute">An account is free. Practice opens when you join a program or buy the mock bank.</p></form>`);
+      $('#bk').onclick = () => login();
+      $('#f').onsubmit = async e => { e.preventDefault(); $('.btn').disabled = true; const m = $('#em').value.trim(); try { await auth.forgot(m, 'join', $('#nm').value.trim()); store.set('email', m); login('Check your email. Open the link to choose your password, then you’re in. It works once, for one hour. If you don’t see it, look in your spam folder.'); } catch (x) { err({ offline: 'No internet connection. Check it and try again.', bad_email: 'That email doesn’t look right. Check the spelling.', bad_name: 'Type your name, at least two letters.', limit: 'You asked several times. Use the newest email, or try again in an hour.', busy: 'We can’t send more emails today. Message us on WhatsApp and we’ll help you.' }[x.code] || 'That didn’t work. Try again in a minute.'); } };
+    },
+    choose({ token, first }) {
       let used = false, factor = null;
-      gate(`<form id="f"><h1>Choose a new password</h1>${store.get('email') ? `<p class="mute">For ${esc(store.get('email'))}</p><input type="email" autocomplete="username" value="${esc(store.get('email'))}" hidden>` : ''}<label class="field">New password<input id="pw" type="password" autocomplete="new-password" minlength="${min}" required></label><p class="small mute">At least ${min} characters. Use one you don’t use anywhere else.</p><label class="field" id="cf" hidden>6-digit code from your authenticator app<input id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}"></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Save the password</button></form>`); peek();
+      gate(`<form id="f"><h1>${first ? 'Choose your password' : 'Choose a new password'}</h1>${store.get('email') ? `<p class="mute">For ${esc(store.get('email'))}</p><input type="email" autocomplete="username" value="${esc(store.get('email'))}" hidden>` : ''}<label class="field">${first ? 'Password' : 'New password'}<input id="pw" type="password" autocomplete="new-password" minlength="${min}" required></label><p class="small mute">At least ${min} characters. Use one you don’t use anywhere else.</p><label class="field" id="cf" hidden>6-digit code from your authenticator app<input id="c" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9 ]{6,7}"></label><p class="err" id="er" role="alert" hidden></p><button class="btn">Save the password</button></form>`); peek();
       $('#f').onsubmit = async e => {
         e.preventDefault(); $('.btn').disabled = true; $('#er').hidden = true;
         try {
@@ -99,7 +104,7 @@ export function resetPages({ gate, login, boot, page, min }) {
           if (!used && x.code !== 'offline') { login('This link was already used or is more than an hour old, so nothing was changed. If you saved a password with it before, log in with that one. If not, press “Forgot your password?” for a new link.'); return; }
           err({ offline: 'No internet connection. Check it and try again.', same_password: 'That is your old password. Choose a different one.', weak_password: 'That password is too easy to guess. Choose a longer one.' }[x.code] || 'The password wasn’t saved. Try again.'); return;
         }
-        boot('Your new password is saved.');
+        boot(first ? 'Your account is ready.' : 'Your new password is saved.');
       };
     }
   };
