@@ -54,10 +54,10 @@ var RM = (function () {
       ['The molecules of life', 'Sugars, amino acids and fats, seen as chemistry', [0, 0, 2, 0], 4, 1, []]
     ],
     phys: [
-      ['Quantities, units and vectors', 'SI units, prefixes, powers of ten, scalars and vectors', [0, 0, 0, 0], 2, 1, []],
+      ['Units and vectors', 'SI units, prefixes, powers of ten, scalars and vectors', [0, 0, 0, 0], 2, 1, []],
       ['Motion in a straight line', 'Speed and velocity, acceleration, graphs of motion, free fall', [1, 0, 1, 2], 5, 3, []],
       ["Forces and Newton's laws", 'The three laws, weight, friction, drawing the forces', [0, 0, 1, 0], 5, 2, []],
-      ['Projectiles, circles and gravity', 'Two-dimensional motion, centripetal force, the law of gravitation', [0, 0, 1, 0], 4, 1, []],
+      ['Curved motion and gravity', 'Two-dimensional motion, centripetal force, the law of gravitation', [0, 0, 1, 0], 4, 1, []],
       ['Work, energy and power', 'Kinetic and potential energy, conservation, power', [0, 1, 0, 2], 5, 3, []],
       ['Momentum and collisions', 'Impulse, conservation of momentum, elastic and inelastic', [1, 0, 0, 0], 3, 1, []],
       ['Moments and balance', 'Levers, torque, the centre of mass', [0, 0, 0, 0], 3, 1, []],
@@ -65,13 +65,13 @@ var RM = (function () {
       ['Fluids', 'Density, pressure, Pascal, Archimedes, flow', [0, 0, 1, 1], 5, 2, []],
       ['Temperature and heat', 'Kelvin, specific heat, latent heat, how heat travels', [1, 0, 0, 0], 3, 1, []],
       ['Gases and thermodynamics', 'Gas laws, work and heat, the first and the second law', [1, 1, 0, 0], 5, 2, []],
-      ['Charge, field and potential', "Coulomb's law, the electric field, potential, capacitors", [1, 0, 0, 1], 5, 3, []],
+      ['Electric charge and field', "Coulomb's law, the electric field, potential, capacitors", [1, 0, 0, 1], 5, 3, []],
       ['Current and circuits', "Ohm's law, resistors in series and in parallel, power", [0, 1, 2, 0], 6, 3, []],
       ['Magnetism and induction', 'Force on a moving charge and on a wire, induced current', [0, 1, 0, 0], 4, 1, []]
     ],
     math: [
       ['Numbers and sets', 'Sets of numbers, order of operations, factors, union and intersection', [0, 0, 1, 0], 3, 1, []],
-      ['Ratios, proportions and percentages', 'Percentage change, averages, turning words into an equation', [1, 0, 1, 0], 4, 2, []],
+      ['Percentages and ratios', 'Percentage change, averages, turning words into an equation', [1, 0, 1, 0], 4, 2, []],
       ['Powers and roots', 'Laws of powers, scientific notation, simplifying roots', [1, 1, 0, 0], 3, 2, []],
       ['Logarithms', 'The definition, the three laws, simple log equations', [0, 1, 0, 1], 4, 2, []],
       ['Polynomials and algebraic fractions', 'Factoring, special products, cancelling correctly', [0, 0, 1, 0], 4, 1, []],
@@ -82,24 +82,133 @@ var RM = (function () {
       ['Triangles and polygons', 'Pythagoras, similar triangles, areas, angles', [0, 0, 0, 0], 3, 1, []],
       ['The circle', 'Arc, sector, tangent, angles in a circle', [0, 1, 0, 0], 2, 1, []],
       ['Solids', 'Volume and surface of prism, cylinder, cone and sphere', [0, 1, 0, 0], 3, 1, []],
-      ['Coordinates, lines and conics', 'Slope, distance, line equations, circle and parabola', [1, 0, 0, 2], 6, 3, []],
+      ['Coordinates and conics', 'Slope, distance, line equations, circle and parabola', [1, 0, 0, 2], 6, 3, []],
       ['Counting and probability', 'Permutations, combinations, dice and balls, independent events', [1, 1, 0, 1], 6, 3, []],
       ['Statistics', 'Mean, median, mode, reading a graph', [0, 0, 0, 0], 2, 1, []]
     ],
     logic: [
       ['Reading a text', 'Main idea, what the text says and what it does not say', [1, 1, 4, 3], 7, 3, []],
-      ['If and then, and opposites', 'The contrapositive, the opposite of "all" and of "at least one"', [0, 1, 2, 1], 4, 3, []],
+      ['Sentences with "if"', 'The contrapositive, the opposite of "all" and of "at least one"', [0, 1, 2, 1], 4, 3, []],
       ['Numbers in words', 'Percentages, ratios and sequences hidden in a short story', [0, 2, 0, 2], 4, 3, []],
-      ['Step by step, and putting in order', 'Who sits where, clocks, cubes, arrangements', [2, 0, 3, 1], 5, 3, []],
-      ['All, some, none', 'Draw the circles, then answer', [0, 0, 0, 1], 2, 2, []],
-      ['Tables, graphs and conditions', 'Finding the one number you need', [1, 1, 0, 0], 2, 2, []],
+      ['Step-by-step puzzles', 'Who sits where, clocks, cubes, arrangements', [2, 0, 3, 1], 5, 3, []],
+      ['Sentences with "all" and "some"', 'Draw the circles, then answer', [0, 0, 0, 1], 2, 2, []],
+      ['Tables and graphs', 'Finding the one number you need', [1, 1, 0, 0], 2, 2, []],
       ['Institutions and economy', 'The EU, the UN, how a state works, basic economic terms', [1, 0, 0, 1], 3, 1, []],
       ['History and literature', 'The world wars, main dates of the twentieth century, famous novels', [2, 2, 0, 0], 3, 1, []],
       ['Arguments', 'Conclusion, assumption, flaw', [2, 0, 0, 0], 1, 1, []],
-      ['Words, sentences and shapes', 'Small grammar points, folding and turning shapes', [0, 2, 0, 0], 1, 1, []],
+      ['Grammar and shapes', 'Small grammar points, folding and turning shapes', [0, 2, 0, 0], 1, 1, []],
       ['Other general knowledge', 'Art, music, science, countries. Only if you have time', [0, 0, 0, 0], 2, 0, []]
     ]
   };
+  /* A tutor's note for every chapter: [what to do with it, what students often get wrong, why it matters (Biology only), picture from the book] */
+  var NOTE = {
+    bio: [
+      ['Draw one sugar, one amino acid and one nucleotide from memory and label their groups.', 'Starch and cellulose are both made of glucose. Only the bond is different.', 'Three questions of the 2024 paper came from here, and every later chapter speaks this language.', 'water'],
+      ['Cover the labels on the drawing and name every part with its job.', 'Ribosomes and centrioles have no membrane. The nucleus, the mitochondrion and the chloroplast have two.', 'Ten questions in four papers. Most of them describe a job and ask for the organelle.', 'animal_cell'],
+      ['Make two columns, prokaryotic and eukaryotic, and fill them without the book.', 'Bacteria do have ribosomes, the smaller 70S ones. Viruses have none.', 'A short chapter that gave two questions in 2026.', 'bacterium'],
+      ['Draw a red blood cell in three solutions, hypotonic, isotonic and hypertonic, and write what happens.', 'Water moves to the side where there is more dissolved.', 'Two questions in 2024 and two in 2026. Osmosis is where most students lose the mark.', 'membrane'],
+      ['Draw the energy curve with and without the enzyme, then the two kinds of inhibition.', 'An enzyme lowers the activation energy. The energy of the products stays the same.', 'It came in all four papers, and four times in 2025.', 'activation'],
+      ['Follow six carbon atoms from glucose to carbon dioxide on one blank page.', 'The oxygen you breathe in ends up in water, not in carbon dioxide.', 'No chapter was asked more often: 13 questions in four papers, seven of them in 2025. Give it your best hours.', 'resp_overview'],
+      ['Draw a chloroplast and put the light reactions and the Calvin cycle in the right place.', 'The oxygen comes from the water, not from the carbon dioxide.', 'Learn it straight after respiration. You will recognise half of it.', 'photo_overview'],
+      ['Draw one replication fork and write the job of each enzyme next to it.', 'DNA polymerase builds only from 5′ to 3′. That is why one strand is made in pieces.', 'Seven questions in four papers, often about one enzyme and what it does.', 'fork'],
+      ['Write a short DNA strand and turn it into mRNA, then into amino acids.', 'The codon is on the mRNA, the anticodon on the tRNA.', 'Four questions in 2024. If you know the order of the steps, you have half of them.', 'translation'],
+      ['Draw meiosis with two pairs of chromosomes and count them at every stage.', 'Homologous chromosomes separate in meiosis I, sister chromatids in meiosis II.', 'Only one question so far, but inheritance makes no sense without it.', 'meiosis'],
+      ['Solve five crosses and two family trees on paper.', 'If two healthy parents have an affected child, the condition is recessive.', 'Seven questions in four papers, and most are small puzzles. You learn them with a pencil, not by reading.', 'pedigree'],
+      ['Explain PCR to someone in three steps, with the temperatures.', 'A single animal does not evolve. A population does.', 'Three topics in one chapter. It gave two questions in 2023 and two in 2026.', 'pcr'],
+      ['Name the tissue in the alveoli, the skin, the intestine and a tendon.', '"Negative" feedback is nothing bad. It brings a value back to normal.', 'Quick to learn, and it gave a question in three of the four papers.', 'epithelia'],
+      ['Draw a sarcomere twice, relaxed and contracted.', 'The filaments do not get shorter. They slide past each other.', 'Four questions in 2025, none in 2026. Learn the sarcomere well and the rest quickly.', 'sarcomere'],
+      ['Follow one drop of blood from the big toe to the lungs and back, and name every valve.', 'The pulmonary artery carries blood that is poor in oxygen.', 'Two questions in 2026. The path of the blood has to come without thinking.', 'heart'],
+      ['Draw the action potential and write which ion moves at each part.', 'Sodium flows in first. Potassium flows out after it.', 'Not asked since 2023, but on the official list. One careful reading is enough for now.', 'neuron'],
+      ['Make a table with gland, hormone and effect. Then cover one column.', 'Glucagon is a hormone. Glycogen is a store of glucose.', 'Four questions in four papers, each about one gland or one hormone.', 'glucose'],
+      ['Follow a piece of bread and a piece of meat from the mouth to the blood.', 'Bile is made in the liver and only stored in the gallbladder. There is no enzyme in it.', 'One question in 2025 and two in 2026.', 'digestive_tract'],
+      ['Draw a nephron and mark where water, salt and glucose leave it.', 'With more ADH the urine becomes more concentrated, not less.', 'Not asked since 2023. Learn the nephron as one drawing and you have most of it.', 'nephron'],
+      ['Draw who calls whom: antigen-presenting cell, helper T cell, B cell, cytotoxic T cell.', 'Antibodies are made by plasma cells, and these come from B cells.', 'Not asked since 2023, but easy marks if it comes.', 'immune'],
+      ['Draw the four hormone curves of the menstrual cycle.', 'The peak of LH starts ovulation. Progesterone is high after it, not before.', 'Not asked since 2023. The hormones of the cycle are the part to know.', 'menstrual']
+    ],
+    chem: [
+      ['Sketch the heating curve of water and name each part.', 'While ice is melting, the temperature does not rise.'],
+      ['Write the configurations of the first 20 elements and of five ions.', 'Isotopes differ only in their neutrons.'],
+      ['Draw the table empty and add three arrows: radius, ionisation energy, electronegativity.', 'Within a period, atoms get smaller from left to right.'],
+      ['Draw Lewis structures for water, ammonia, carbon dioxide and nitrogen.', 'Carbon dioxide has polar bonds, but the molecule as a whole is not polar.'],
+      ['Give shape and angle for CH₄, NH₃, H₂O, BF₃ and CO₂.', 'Lone pairs push harder than bonds. That is why the angle in water is only 104.5°.'],
+      ['Write twenty formulas from their names, ten acids and ten salts.', 'Sulfate, sulfite and sulfide are three different ions.'],
+      ['Solve ten small problems and write the unit on every line.', 'To find the limiting reagent, compare moles and never grams.'],
+      ['Do six problems with PV = nRT and look at the units first.', 'The temperature always goes in as kelvin.'],
+      ['Five dilutions and five molarities, by hand.', 'Molarity uses the volume of the whole solution, not of the water you added.'],
+      ['Draw an energy diagram and mark ΔH, the activation energy and what a catalyst changes.', 'A catalyst makes a reaction faster. It does not change ΔH.'],
+      ['Take one reaction and push it four ways: concentration, pressure, temperature, catalyst.', 'Only the temperature changes the value of K.'],
+      ['Ten pH problems without a calculator, strong acids first.', 'One step on the pH scale means ten times, not one more.'],
+      ['Give the oxidation numbers in ten compounds, then balance five equations.', 'The oxidising agent is the one that is reduced.'],
+      ['Draw and name every isomer of C₅H₁₂ and of C₄H₈.', 'Benzene has no fixed double bonds. All its C–C bonds are equally long.'],
+      ['Make one card for each group: drawing, name, one example.', 'In an aldehyde the C=O is at the end of the chain, in a ketone it is inside.'],
+      ['Mark the functional groups in glucose, in an amino acid and in a fat.', 'A peptide bond is an amide group.']
+    ],
+    phys: [
+      ['Change twenty units, then do five problems with powers of ten.', 'Checking the units often shows you which option is wrong.'],
+      ['Draw position, speed and acceleration of one falling ball in three graphs.', 'On a speed graph the slope is the acceleration and the area is the distance.'],
+      ['Draw all the forces in six situations before you write any formula.', 'Action and reaction act on two different bodies, so they never cancel.'],
+      ['Split a throw into two motions and solve each one alone.', 'At the highest point the vertical speed is zero, but the acceleration is still g.'],
+      ['Solve three problems twice, once with forces and once with energy.', 'At double the speed, the kinetic energy is four times as large.'],
+      ['Work through two collisions that stick together and two that bounce.', 'Kinetic energy is conserved only in elastic collisions.'],
+      ['Balance three seesaws and one crane on paper.', 'The arm is the distance at a right angle to the force.'],
+      ['Find period, frequency and wavelength in five drawings.', 'When a wave enters another material, its frequency stays the same.'],
+      ['Decide for five objects whether they float, and how much of them is under water.', 'The push upwards depends on the fluid that is pushed away.'],
+      ['Solve two mixing problems and one with melting ice.', 'Heat and temperature are not the same thing.'],
+      ['Draw the four gas processes in a pressure and volume diagram.', 'In an adiabatic process no heat moves, but the temperature can still change.'],
+      ['Draw the field lines of one charge, then of two.', 'At double the distance the force is four times smaller.'],
+      ['Solve ten circuits: first the total resistance, then the current.', 'Resistors in parallel give less than the smallest of them.'],
+      ['Practise the right-hand rule on five drawings.', 'A magnetic field does nothing to a charge that is at rest.']
+    ],
+    math: [
+      ['Ten calculations with brackets and fractions, without a calculator.', '−3² is −9, but (−3)² is 9.'],
+      ['Turn five short stories into equations.', 'Up 20% and then down 20% does not bring you back to the start.'],
+      ['Simplify fifteen expressions with powers and roots.', '√(a² + b²) is not a + b.'],
+      ['Solve ten small log equations in your head.', 'log(a · b) can be split. log(a + b) cannot.'],
+      ['Factor ten trinomials, and ten more tomorrow.', 'You may cancel factors, but never single terms.'],
+      ['Solve five quadratics and three systems, and test every answer.', 'If you squared both sides, one of the answers may be false.'],
+      ['Draw the sign chart for eight of them.', 'If you multiply by a negative number, the sign turns round.'],
+      ['Draw x², 1/x, √x, the exponential and the log from memory.', 'f(x − 2) moves the graph to the right, not to the left.'],
+      ['Fill an empty unit circle with the main angles.', 'A sine is never greater than 1. Cross out any option that is.'],
+      ['Find areas and angles in eight drawings.', 'If every side is doubled, the area is four times as large.'],
+      ['Find arc and sector for five angles.', 'An angle drawn in a half circle is always 90°.'],
+      ['Write the volume formulas from memory, then use each one once.', 'A cone is one third of the cylinder around it.'],
+      ['Write the line through two points five times, then two circles and a parabola.', 'The slopes of two perpendicular lines multiply to −1.'],
+      ['Solve ten problems with balls and dice, and write down what you are counting.', '"At least one" is 1 minus "none".'],
+      ['Find mean, median and mode in three short lists.', 'Put the list in order before you look for the median.']
+    ],
+    logic: [
+      ['Read one English article a day and write its main idea in one sentence.', 'An option can be true in the world and still be wrong, because the text does not say it.'],
+      ['Write ten sentences with "if", and next to each one its contrapositive.', '"If A then B" does not mean "if B then A".'],
+      ['Solve six word problems and underline what is really asked.', 'Look at the unit in the question. Minutes or hours?'],
+      ['Solve three seating puzzles with a small table.', 'Start with the clue that fixes the most places.'],
+      ['Draw circles for eight sentences.', 'The opposite of "all" is "at least one is not". It is not "none".'],
+      ['Answer six questions from two tables, against the clock.', 'Read the title and the units before the numbers.'],
+      ['Learn one table a day with the right side covered.', 'The Council of Europe is not part of the European Union.'],
+      ['Draw a line with twenty dates and put the events on it.', 'Know the century first and the year second.'],
+      ['Underline the conclusion in six short texts.', 'The conclusion is not always the last sentence.'],
+      ['Do five sentences and five folded cubes.', 'When a cube is unfolded, two opposite faces never share an edge.'],
+      ['Read the summary tables once.', 'Two hours for this are enough. Your marks are somewhere else.']
+    ]
+  };
+  /* A different note for every week of practice and of full papers */
+  var DRILL = [
+    'From now on you learn by answering. Twenty questions take half an hour. Finding out why the wrong ones were wrong takes longer, and that part is the real lesson.',
+    'Open your mistake notebook before you open any new question.',
+    'Mix two chapters in one set. In the exam nobody tells you which chapter a question belongs to.',
+    'If a set goes badly, do not do another one on the same day. Read the summary, sleep, and come back.',
+    'Do one set in a noisy place this week. The test room will not be silent either.',
+    'Look at how you lose marks: not known, not read carefully, or no time. Each one needs a different cure.',
+    'Put Maths and Physics at the start of the day this week, while your head is fresh.',
+    'Write the five facts you forget every time on one card and carry it with you.'];
+  var PAPER = [
+    'The first papers feel worse than you expect. That is normal. Finish them anyway, down to the last question.',
+    'After the paper, sort the marks you lost into three piles: did not know, did not read, no time.',
+    'Try the sections in another order. Keep the one that gave you the calmest start.',
+    'Look at the clock only three times: after 30, 60 and 90 minutes.',
+    'Count the marks you lost on questions that you left blank although you had crossed out two options.',
+    'Same chair, same hour, same breakfast. The more boring the paper feels, the better.',
+    'Stop adding new material. What you repeat now stays.',
+    'Put your last three scores next to each other. The middle one is your real level.'];
   /* id: [name, city for the title, non-EU 2025, non-EU 2026, EU 2026 third round]. Same figures as the cut-offs guide. */
   var UNI = {
     milan: ['Milan (Statale)', 'Milan', 72.9, 80.6, 74.2], bologna: ['Bologna', 'Bologna', 71.1, 77.9, 70.4], sapienza: ['Rome La Sapienza', 'Rome', 65.8, 75.7, 72.6],
@@ -125,6 +234,7 @@ var RM = (function () {
   function examYear(start) { var y = start.getFullYear(); return diff(start, readyFor(y)) < 20 ? y + 1 : y; }
   function fmt(d, y) { return d.getDate() + ' ' + MON[d.getMonth()] + (y ? ' ' + d.getFullYear() : ''); }
   function sum(a, f) { return a.reduce(function (s, x) { return s + (f ? f(x) : x); }, 0); }
+  function join(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1].replace(/^([A-Z])(?=[a-z])/, function (x) { return x.toLowerCase(); }); }
   function clamp(x, a, b) { return Math.max(a, Math.min(b, x)); }
   function tot(c) { return sum(c[2]); }
 
@@ -198,18 +308,26 @@ var RM = (function () {
     }
     function learnDays(w) {
       var n = split(days.length * per - 1, w8), s = {};
-      ORDER.forEach(function (k) {
+      ORDER.forEach(function (k, ki) {
         var list = w.ch[k], c = n[k]; s[k] = [];
         for (var x = 0; x < c; x++) {
-          var f = Math.floor(x * list.length / c), t = Math.max(f + 1, Math.floor((x + 1) * list.length / c)), part = list.slice(f, t), o = part[0], same = 0, pos = 0;
+          var f = Math.floor(x * list.length / c), t = Math.max(f + 1, Math.floor((x + 1) * list.length / c)), part = list.slice(f, t), same = 0, pos = 0;
           for (var y = 0; y < c; y++) if (Math.floor(y * list.length / c) === f) { if (y < x) pos++; same++; }
-          var act = part.length > 1 ? 'Learn both, then 10 questions' : o.c.brief ? 'Read the summary, then 10 questions' : same === 1 ? (o.again ? 'Finish it, then 15 questions' : 'Learn it, then 10 questions') : pos === same - 1 ? 'Questions from this chapter, then correct them' : pos === 0 ? (o.again ? 'Continue, notes closed' : 'Learn it') : 'Go through it again from memory, fill the gaps';
-          if (part.length > 2) act = 'Learn them, then 10 questions';
-          s[k].push({ k: k, t: part.map(function (p) { return p.c.n; }).join(' + '), a: act });
+          s[k].push({ k: k, t: join(part.map(function (p) { return p.c.n; })), a: part.length > 1 ? (part.length > 2 ? 'Read them one after the other' : 'Read both') + ', then five questions from each.' : say(part[0], pos, same, w.i * 2 + ki, mins) });
         }
       });
-      var g = lay(s, days, per); g[g.length - 1].s.push({ k: 'mix', t: w.check ? 'Checkpoint' : 'Weekly check', a: w.check ? '30 mixed questions in 50 minutes, all chapters so far' : '20 mixed questions from this week, then your mistake list' });
+      var g = lay(s, days, per); g[g.length - 1].s.push({ k: 'mix', t: w.check ? 'Checkpoint' : 'End of the week', a: w.check ? '30 questions in 50 minutes, from everything you have done so far.' : ['Twenty questions from this week, all subjects mixed.', 'Twenty mixed questions. Then open your mistake notebook.', 'Close the books. Twenty questions, and a look at last week\'s mistakes.'][w.i % 3] });
       return g;
+    }
+    /* What to do with a chapter in one session: pos-th of same sessions this week */
+    function say(o, pos, same, v, mins) {
+      var c = o.c, m = NOTE[c.k][c.j], min = sum(c.v, function (x) { return x[2]; }), pick = function (a) { return a[v % a.length]; };
+      if (c.brief) return 'Only the summary this time, then ten questions.';
+      var long = min > mins * 1.2, watch = long && same > 2 ? 'Start the lecture' + (c.v.length > 1 ? 's' : '') + ' (' + min + ' minutes in all). You finish next time.' : c.v.length > 1 ? 'Watch the lectures, ' + min + ' minutes in all. Take a break between them.' : c.v.length ? 'Watch the lecture with a pen in your hand (' + min + ' minutes).' : pick(['Read the chapter once. Then close it and write down what stayed.', 'Read it slowly and write one question for every page.', 'Read it, then tell it to someone in three minutes.', 'Read it with a pencil and mark the three hardest sentences.']);
+      var ask = pick(['Twenty questions. Every mistake goes into the notebook.', 'Fifteen questions against the clock, then correct them slowly.', 'Twenty questions. You are done when you know why each wrong one was wrong.']);
+      if (o.again) return same === 1 ? 'Say it once from memory. Then ten new questions.' : pos === 0 ? 'Start without the book. What do you still know from last week?' : pos === same - 1 ? ask : m[0];
+      if (same === 1) return (c.v.length ? 'Watch the lecture' + (c.v.length > 1 ? 's' : '') + ' (' + min + ' minutes). ' : c.k === 'logic' ? '' : 'Read the chapter. ') + m[0];
+      return pos === 0 ? watch : pos === same - 1 ? ask : pos === 1 ? (long && same > 2 ? 'Finish the lecture. Then: ' + m[0].charAt(0).toLowerCase() + m[0].slice(1) : m[0]) : 'Go back to the part you could not do last time, and only to that.';
     }
     /* Practice weeks */
     var rank = {}, at = {}, per2 = a.hr >= 20 ? { bio: 4, chem: 3, phys: 2, math: 2, logic: 2 } : { bio: 3, chem: 2, phys: 1, math: 1, logic: 1 };
@@ -218,14 +336,14 @@ var RM = (function () {
     for (i = L; i < L + P; i++) {
       w = wk[i]; w.type = 'drill'; w.ch = {}; w.sets = Math.round(w.h * 7 / 10) * 10;
       ORDER.forEach(function (k) { w.ch[k] = []; for (var x = 0; x < per2[k]; x++) w.ch[k].push({ c: rank[k][at[k]++ % rank[k].length] }); });
-      var lastP = i === L + P - 1; w.paper = lastP ? 'Ministry paper 2023' : (i - L) % 2 ? 'Half paper: 30 mixed questions in 50 minutes' : null;
+      var lastP = i === L + P - 1; w.note = DRILL[(i - L) % DRILL.length]; w.paper = lastP ? 'Ministry paper 2023' : (i - L) % 2 ? 'Half a paper: 30 questions in 50 minutes' : null;
       if (lastP) papers.push({ w: i, n: 'Ministry paper 2023', real: 1 });
       if (!w.light) w.days = drillDays(w);
     }
     function drillDays(w) {
       var n = split(days.length * per - (w.paper ? 1 : 0), w8), s = {};
-      ORDER.forEach(function (k) { s[k] = []; for (var x = 0; x < n[k]; x++) { var c = w.ch[k][x % w.ch[k].length].c; s[k].push({ k: k, t: c.n, a: x < w.ch[k].length ? 'Timed set of 20, then correct every mistake' : 'Redo the ones you got wrong' }); } });
-      var g = lay(s, days, per); if (w.paper) g[g.length - 1].s.push({ k: 'mix', t: w.paper, a: /^Min/.test(w.paper) ? '60 questions, 100 minutes, phone away' : 'Mixed subjects, then correct them' });
+      ORDER.forEach(function (k) { s[k] = []; for (var x = 0; x < n[k]; x++) { var c = w.ch[k][x % w.ch[k].length].c; s[k].push({ k: k, t: c.n, a: x < w.ch[k].length ? ['Twenty questions in thirty minutes, then correct them.', 'A set of twenty. Circle the ones you only guessed.', 'Twenty questions, mixed with a few from last week.'][(w.i + x) % 3] : 'Only the ones you got wrong. Cover your old answer.' }); } });
+      var g = lay(s, days, per); if (w.paper) g[g.length - 1].s.push({ k: 'mix', t: w.paper, a: /^Min/.test(w.paper) ? 'The whole paper: 100 minutes, phone in another room.' : 'All subjects mixed. Correct them the same day.' });
       return g;
     }
     /* Full papers */
@@ -237,19 +355,19 @@ var RM = (function () {
     var num = 0; slots.forEach(function (s) { var real = !!s.name; if (!real) s.name = 'Full mock ' + (++num); papers.push({ w: s[0], d: s[1], n: s.name, real: real }); });
     papers.push({ w: W - fin, n: 'Ministry paper 2026', real: 1, last: 1 });
     for (i = L + P; i < avail; i++) {
-      w = wk[i]; w.type = 'paper'; w.papers = slots.filter(function (s) { return s[0] === i; }); w.sets = 60 * w.papers.length + Math.round(w.h * 2 / 10) * 10;
+      w = wk[i]; w.type = 'paper'; w.note = PAPER[(i - L - P) % PAPER.length]; w.papers = slots.filter(function (s) { return s[0] === i; }); w.sets = 60 * w.papers.length + Math.round(w.h * 2 / 10) * 10;
       if (!w.light) w.days = paperDays(w);
     }
     function paperDays(w) {
       var weak = ORDER.slice(0, 4).sort(function (x, y) { return a.st[x] - a.st[y] || SUB[y].q - SUB[x].q; }), g = days.map(function (d) { return { d: d, s: [] }; }), n = 0;
-      g[0].s.push({ k: 'mix', t: 'Your last paper', a: 'Go through every wrong and every blank answer. Write down why' });
-      w.papers.forEach(function (p) { var t = g.filter(function (x) { return x.d === p[1]; })[0] || g[g.length - 1]; t.full = 1; t.s = [{ k: 'mix', t: p.name, a: '60 questions, 100 minutes, at the hour of the real exam' }]; });
+      g[0].s.push({ k: 'mix', t: 'Your last paper', a: 'Go through every wrong and every blank answer, and write down why.' });
+      w.papers.forEach(function (p) { var t = g.filter(function (x) { return x.d === p[1]; })[0] || g[g.length - 1]; t.full = 1; t.s = [{ k: 'mix', t: p.name, a: '100 minutes, at the hour of the real exam. No pause.' }]; });
       var seq = [weak[0], 'bio', 'chem', weak[1], 'logic', 'bio', 'chem', 'phys', 'math'], cnt = {};
       g.forEach(function (x, y) {
         if (x.full) return; while (x.s.length < Math.min(per, 3)) {
-          if (y === g.length - 2 && x.s.length === 0) { x.s.push({ k: 'mix', t: 'Mistake list', a: 'Redo the questions you got wrong in the last two weeks' }); continue; }
+          if (y === g.length - 2 && x.s.length === 0) { x.s.push({ k: 'mix', t: 'Mistake list', a: 'The questions you got wrong in the last two weeks, once more.' }); continue; }
           var k = seq[n++ % seq.length]; if (x.s.some(function (z) { return z.k === k; })) k = seq[n++ % seq.length];
-          cnt[k] = (cnt[k] || 0) + 1; x.s.push({ k: k, t: cnt[k] === 1 ? 'The chapter that cost you most' : 'The next weakest chapter', a: cnt[k] === 1 ? 'Read the summary, then a timed set of 15' : 'A timed set of 20, then correct it' });
+          cnt[k] = (cnt[k] || 0) + 1; x.s.push({ k: k, t: SUB[k].n, a: cnt[k] === 1 ? 'The chapter that cost you most marks. Summary first, then fifteen questions.' : 'The next weakest chapter. Twenty questions against the clock.' });
         }
       });
       return g;
@@ -257,19 +375,20 @@ var RM = (function () {
     /* Last weeks */
     for (i = avail; i < W; i++) {
       w = wk[i]; w.type = 'last'; w.light = false; w.final = i === W - 1; w.sets = i === W - 1 ? 40 : 60;
+      w.note = w.final ? 'Nothing new this week. When the Ministry publishes the date, move this week so that it ends on the exam day. If that gives you extra weeks, fill them with full papers.' : 'Short days are right now, not lazy. You repeat what you know, and you sit the newest real paper as a dress rehearsal.';
       w.days = i < W - 1 ? [
-        { d: 0, s: [{ k: 'bio', t: 'Cells, energy, genes', a: 'Summaries and your mistake list' }, { k: 'chem', t: 'Acids and bases, redox, gases', a: 'Ten short questions each' }] },
-        { d: 1, s: [{ k: 'phys', t: 'Formula sheet', a: 'Write it from memory, then check' }, { k: 'math', t: 'Inequalities, logs, coordinates', a: 'Three problems each' }] },
-        { d: 2, s: [{ k: 'mix', t: 'Ministry paper 2026', a: 'Your dress rehearsal: same hour as the exam, same breakfast, no pause' }] },
-        { d: 3, s: [{ k: 'mix', t: 'The 2026 paper', a: 'Correct it slowly. Note the five topics that still cost marks' }] },
-        { d: 4, s: [{ k: 'mix', t: 'Topics 1 to 3 of your five', a: 'Summary, then questions' }] },
-        { d: 5, s: [{ k: 'mix', t: 'Topics 4 and 5', a: 'Summary, then questions' }, { k: 'logic', t: 'Two short texts', a: 'Two minutes each' }] }] : [
-        { d: 0, s: [{ k: 'bio', t: 'Diagrams from memory', a: 'Respiration, replication, translation, meiosis' }] },
-        { d: 1, s: [{ k: 'chem', t: 'Names, functional groups, redox', a: 'Cards only' }, { k: 'phys', t: 'Formula sheet', a: 'Once from memory' }] },
-        { d: 2, s: [{ k: 'mix', t: 'Mistake list', a: 'One last time. After today, nothing new' }] },
-        { d: 3, s: [{ k: 'mix', t: 'Papers and route', a: 'Registration receipt, ID, travel time to the test centre' }] },
-        { d: 4, s: [{ k: 'mix', t: 'One easy hour', a: 'Summaries you like. Sleep eight hours' }] },
-        { d: 5, s: [{ k: 'mix', t: 'Rest', a: 'A walk, normal food, early to bed' }] }];
+        { d: 0, s: [{ k: 'bio', t: 'Biology', a: 'Cells, energy, genes. Summaries and your mistake notebook.' }, { k: 'chem', t: 'Chemistry', a: 'Acids and bases, redox, gases. Ten short questions each.' }] },
+        { d: 1, s: [{ k: 'phys', t: 'Physics', a: 'Write the formula sheet from memory, then check it.' }, { k: 'math', t: 'Maths', a: 'Inequalities, logs, coordinates. Three problems each.' }] },
+        { d: 2, s: [{ k: 'mix', t: 'Ministry paper 2026', a: 'Same hour as the exam, same breakfast, no pause.' }] },
+        { d: 3, s: [{ k: 'mix', t: 'The same paper again', a: 'Correct it slowly and note the five topics that still cost you marks.' }] },
+        { d: 4, s: [{ k: 'mix', t: 'Your five topics', a: 'The first three: summary, then a few questions.' }] },
+        { d: 5, s: [{ k: 'mix', t: 'Your five topics', a: 'The last two.' }, { k: 'logic', t: 'Reading', a: 'Two short texts, two minutes each.' }] }] : [
+        { d: 0, s: [{ k: 'bio', t: 'Biology', a: 'Draw respiration, replication, translation and meiosis from memory.' }] },
+        { d: 1, s: [{ k: 'chem', t: 'Chemistry', a: 'Names, functional groups, redox. Only the cards.' }, { k: 'phys', t: 'Physics', a: 'The formula sheet, once.' }] },
+        { d: 2, s: [{ k: 'mix', t: 'Mistake notebook', a: 'Read it one last time. After today, nothing new.' }] },
+        { d: 3, s: [{ k: 'mix', t: 'Papers and route', a: 'Registration receipt, ID, and how long the way to the test centre takes.' }] },
+        { d: 4, s: [{ k: 'mix', t: 'One easy hour', a: 'The summaries you like best. Then sleep.' }] },
+        { d: 5, s: [{ k: 'mix', t: 'Rest', a: 'A walk, normal food, early to bed.' }] }];
     }
 
     var stages = [], half = L >= 6 ? Math.ceil(L / 2) : 0;
@@ -343,6 +462,6 @@ var RM = (function () {
     ORDER.forEach(function (k) { st[k] = m[5] === k || (m[5] === 'phys' && k === 'math') ? 0 : 1; });
     return { ap: m[1] === 'eu' ? 'eu' : 'non_eu', start: monday(now), hr: PER[m[3]] ? +m[3] : 15, lv: Math.min(2, +m[4]), st: st, busy: [], uni: '', country: country(m[6]) };
   }
-  return { SUB: SUB, ORDER: ORDER, CH: CH, UNI: UNI, MON: MON, MONTH: MONTH, DAY: DAY, build: build, admin: admin, code: code, decode: decode, monday: monday, add: add, diff: diff, fmt: fmt, day: day, examYear: examYear, readyFor: readyFor, tot: tot };
+  return { SUB: SUB, ORDER: ORDER, CH: CH, NOTE: NOTE, join: join, UNI: UNI, MON: MON, MONTH: MONTH, DAY: DAY, build: build, admin: admin, code: code, decode: decode, monday: monday, add: add, diff: diff, fmt: fmt, day: day, examYear: examYear, readyFor: readyFor, tot: tot };
 })();
 if (typeof module !== 'undefined') module.exports = RM;
