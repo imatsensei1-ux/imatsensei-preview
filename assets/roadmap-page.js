@@ -107,7 +107,7 @@
       ISLead.mount($('rmlead'), { source: 'roadmap', applicant: a.ap, askType: false, cta: 'Open my full roadmap', details: function () { return { months: Math.round(p.W / 4.33), hours_per_week: a.hr, level: a.lv, weakest: a.st[weak] === 0 ? weak : 'none', applicant: a.ap, weeks: p.W, hours_total: p.hours, stages: p.stages.length, university: a.uni ? RM.UNI[a.uni][0] : 'not decided', target: p.goal.T, start: F(p.start, 1), link: location.origin + location.pathname + '#' + RM.code(a) }; }, onDone: function () { try { sessionStorage.setItem('isRmLead', '1'); } catch (e) {} render(p, true); scrollTo(0, 0); } });
       if (a.country) { var c = $('rmlead').querySelector('[name=country]'); if (c) c.value = a.country; } return;
     }
-    h += '<nav class="snav" aria-label="Parts of your roadmap"><div class="wrap">' + [['journey', 'Map'], ['start', 'First week'], ['stages', 'Week by week'], ['papers', 'Applications'], ['topics', 'What comes up'], ['score', 'Your score'], ['examday', 'Exam day'], ['trouble', 'If you fall behind']].map(function (x) { return '<a href="#' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div></nav><div class="wrap" style="padding-bottom:90px">';
+    h += '<div class="snav" role="navigation" aria-label="Parts of your roadmap"><div class="wrap">' + [['journey', 'Map'], ['start', 'First week'], ['stages', 'Week by week'], ['papers', 'Applications'], ['topics', 'What comes up'], ['score', 'Your score'], ['examday', 'Exam day'], ['trouble', 'If you fall behind']].map(function (x) { return '<a href="#' + x[0] + '">' + x[1] + '</a>'; }).join('') + '</div></div><div class="wrap" style="padding-bottom:90px">';
 
     var real = p.papers.filter(function (x) { return x.real; }).length, c1 = w0.type === 'learn' ? w0.ch.bio[0].c : null;
     var td = [['Take the free diagnostic', '30 questions in 50 minutes. Do it before you study anything. It is your starting point, so a low score is useful. <a href="' + B + 'diagnostic/">Open the diagnostic</a>'],
@@ -157,7 +157,7 @@
     $('rmpdf').onclick = function () { print(); };
     $('rmcal').onclick = function () { calendar(p); };
     var links = [].slice.call(out.querySelectorAll('.snav a'));
-    if ('IntersectionObserver' in window) { var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (l) { l.classList.toggle('on', l.getAttribute('href') === '#' + e.target.id); }); }); }, { rootMargin: '-35% 0px -60% 0px' }); [].forEach.call(out.querySelectorAll('.jr,.bl'), function (s) { seen.observe(s); }); }
+    if ('IntersectionObserver' in window) { var seen = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) links.forEach(function (l) { var on = l.getAttribute('href') === '#' + e.target.id; l.classList.toggle('on', on); if (on) l.parentNode.scrollLeft = l.offsetLeft - 40; }); }); }, { rootMargin: '-35% 0px -60% 0px' }); [].forEach.call(out.querySelectorAll('.jr,.bl'), function (s) { seen.observe(s); }); }
   }
   /* open everything for the PDF, then put it back */
   var was = null;
