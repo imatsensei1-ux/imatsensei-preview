@@ -342,7 +342,7 @@ var RM = (function () {
     }
     function drillDays(w) {
       var n = split(days.length * per - (w.paper ? 1 : 0), w8), s = {};
-      ORDER.forEach(function (k) { s[k] = []; for (var x = 0; x < n[k]; x++) { var c = w.ch[k][x % w.ch[k].length].c; s[k].push({ k: k, t: c.n, a: x < w.ch[k].length ? ['Twenty questions in thirty minutes, then correct them.', 'A set of twenty. Circle the ones you only guessed.', 'Twenty questions, mixed with a few from last week.'][(w.i + x) % 3] : 'Only the ones you got wrong. Cover your old answer.' }); } });
+      ORDER.forEach(function (k, ki) { s[k] = []; for (var x = 0; x < n[k]; x++) { var c = w.ch[k][x % w.ch[k].length].c; s[k].push({ k: k, t: c.n, a: x < w.ch[k].length ? ['Twenty questions in thirty minutes, then correct them.', 'A set of twenty. Circle the ones you only guessed.', 'Twenty questions, a few of them from last week\'s chapters.', 'Fifteen questions, and write one line about every mistake.', 'Two sets of ten with a break. Was the second one better?'][(w.i + x + ki * 2) % 5] : ['Only the ones you got wrong. Cover your old answer.', 'No questions today. ' + NOTE[k][c.j][0], 'Ten new ones. If two or more are wrong, read the summary again.'][(w.i + x + ki) % 3] }); } });
       var g = lay(s, days, per); if (w.paper) g[g.length - 1].s.push({ k: 'mix', t: w.paper, a: /^Min/.test(w.paper) ? 'The whole paper: 100 minutes, phone in another room.' : 'All subjects mixed. Correct them the same day.' });
       return g;
     }

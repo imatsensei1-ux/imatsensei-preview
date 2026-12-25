@@ -8,7 +8,7 @@
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function val(n) { var e = f.querySelector('[name=' + n + ']:checked'); return e ? e.value : null; }
   function long(d, y) { return d.getDate() + ' ' + RM.MONTH[d.getMonth()] + (y ? ' ' + d.getFullYear() : ''); }
-  function range(a, b) { return F(a) + ' to ' + F(b); }
+  function range(a, b) { return (a.getMonth() === b.getMonth() ? a.getDate() : F(a)) + ' to ' + F(b); }
 
   /* the questions */
   (function () {
@@ -84,8 +84,8 @@
   function sh(n) { return SHORT[n] || low(n); }
   function weekRow(p, w) {
     var cur = today >= w.from && today <= w.to, title, rest = '', bio = w.ch && w.ch.bio.map(function (x) { return x.c; }), again = w.type === 'learn' && w.ch.bio[0].again;
-    if (w.type === 'learn') { title = RM.join(bio.map(function (c) { return c.n; })) + (again ? ', second part' : ''); rest = 'With ' + RM.join(O.slice(1).reduce(function (a, k) { return a.concat(w.ch[k].map(function (x) { return sh(x.c.n); })); }, [])); }
-    else if (w.type === 'drill') { title = RM.join(bio.slice(0, 2).map(function (c) { return c.n; })); rest = 'With ' + RM.join(O.slice(1).map(function (k) { return sh(w.ch[k][0].c.n); })) + (w.paper ? '. ' + w.paper : ''); }
+    if (w.type === 'learn') { title = bio.map(function (c, i) { return i ? low(c.n) : c.n; }).join(bio.length > 2 ? ', ' : ', then ') + (again ? ', second part' : ''); rest = 'With ' + RM.join(O.slice(1).reduce(function (a, k) { return a.concat(w.ch[k].map(function (x) { return sh(x.c.n); })); }, [])); }
+    else if (w.type === 'drill') { title = bio.slice(0, 2).map(function (c, i) { return i ? low(c.n) : c.n; }).join(', then '); rest = 'With ' + RM.join(O.slice(1).map(function (k) { return sh(w.ch[k][0].c.n); })) + (w.paper ? '. ' + w.paper : ''); }
     else if (w.type === 'paper') { title = RM.join(w.papers.map(function (s) { return s.name; })).replace(/ full mock/, ' full mock'); rest = 'And the chapters that the last paper showed you'; }
     else { title = w.final ? 'Summaries, papers, sleep' : p.W >= 8 ? 'Ministry paper 2026, then your weak topics' : 'Summaries and your weak topics'; rest = w.final ? 'The last week' : 'The dress rehearsal'; }
     var h = '<details class="wkx' + (cur ? ' cur' : '') + '" data-w="' + w.i + '"><summary><span class="wn"><b>' + (w.i + 1) + '</b><span>' + range(w.from, w.to) + '</span></span><span class="pl">' + (cur ? '<em class="here">This week</em>' : '') + '<strong>' + title + '</strong><span>' + rest + (w.light ? '. A light week, about ' + Math.round(w.h) + ' hours' : '') + '</span></span></summary><div class="wb">';
@@ -99,7 +99,7 @@
       h += '</aside></div>';
     } else {
       h += '<p class="why">' + w.note + '</p>';
-      if (w.type === 'drill') h += '<div class="spread one"><div class="toc">' + O.map(function (k) { return '<div class="cp k-' + k + '"><h5>' + S[k].n + '</h5>' + w.ch[k].map(function (x) { return '<p class="ti"><b>' + x.c.n + '</b><i></i><span>' + (x.c.tot ? 'asked ' + (x.c.tot === 1 ? 'once' : x.c.tot === 2 ? 'twice' : x.c.tot + ' times') : 'not asked yet') + '</span></p>'; }).join('') + '</div>'; }).join('') + '</div></div>';
+      if (w.type === 'drill') h += '<div class="spread"><div class="toc">' + O.map(function (k) { return '<div class="cp k-' + k + '"><h5>' + S[k].n + '</h5>' + w.ch[k].map(function (x) { return '<p class="ti"><b>' + x.c.n + '</b><i></i><span>' + (x.c.tot ? 'asked ' + (x.c.tot === 1 ? 'once' : x.c.tot === 2 ? 'twice' : x.c.tot + ' times') : 'not asked yet') + '</span></p>'; }).join('') + '</div>'; }).join('') + '</div><aside><div class="rep traps"><h5>Traps in these chapters</h5><ul>' + O.reduce(function (a, k) { return a.concat(w.ch[k].slice(0, k === 'bio' ? 3 : 2).map(function (x) { return '<li class="k-' + k + '">' + RM.NOTE[k][x.c.j][1] + '</li>'; })); }, []).join('') + '</ul></div></aside></div>';
     }
     if (w.days) h += '<h4 class="dyh">Day by day</h4><ol class="dys">' + w.days.map(function (d) { return '<li><b>' + RM.DAY[d.d] + '</b><div>' + d.s.map(function (s) { return '<p><em class="k-' + s.k + '">' + s.t + '</em>' + s.a + '</p>'; }).join('') + '</div></li>'; }).join('') + '</ol>' + (w.type === 'last' ? '' : '<p class="dyh sm">Each part is about ' + p.mins + ' minutes. You can swap days, but keep the order inside a subject.</p>');
     else h += '<p class="dyh">You told us that this month is busy. One short part a day is enough: Biology first, then Chemistry, the rest only if there is time.</p>';
